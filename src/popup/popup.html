@@ -47,6 +47,20 @@
       <p class="result" id="last-check" data-testid="last-check" data-i18n="lastEmpty">Send a message on ChatGPT and Recall will show here whether it checked it, and why.</p>
     </section>
 
+    <section id="gateway" data-testid="gateway">
+      <h2 data-i18n="secGateway">API savings (Recall gateway)</h2>
+      <p class="result" id="gw-stats" aria-live="polite"></p>
+      <form id="gw-form" class="gw-form">
+        <input id="gw-url" type="text" data-i18n-placeholder="gwUrlPh" placeholder="Gateway address, e.g. localhost:8787" autocomplete="off" />
+        <input id="gw-key" type="password" data-i18n-placeholder="gwKeyPh" placeholder="Gateway key (rk-…), optional on localhost" autocomplete="off" />
+        <div class="pair">
+          <button type="submit" class="small" data-i18n="gwConnect">Connect</button>
+          <button type="button" class="small" id="gw-forget" data-i18n="gwForget">Disconnect</button>
+        </div>
+      </form>
+      <p class="hint" data-i18n="gwHint">Using the Claude or OpenAI API? Run the Recall gateway to cut its cost, then connect it here to see the savings.</p>
+    </section>
+
     <section>
       <h2><label for="test-input" data-i18n="secTester">Would Recall step in?</label></h2>
       <div class="tester">
@@ -91,6 +105,7 @@
     <script src="../lib/historyIndex.js"></script>
     <script src="../lib/settings.js"></script>
     <script src="../lib/store.js"></script>
+    <script src="../lib/gateway.js"></script>
     <script src="popup.js"></script>
   </body>
 </html>

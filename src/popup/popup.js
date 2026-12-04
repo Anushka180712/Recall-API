@@ -6,7 +6,7 @@
 (async function () {
   'use strict';
 
-  const { settings: settingsMod, store: storeMod, policy, i18n } = globalThis.Recall;
+  const { settings: settingsMod, store: storeMod, policy, i18n, gateway } = globalThis.Recall;
   const { t } = i18n;
   const store = storeMod.createStore();
   const $ = (sel) => document.querySelector(sel);
@@ -193,6 +193,48 @@
     runTester();
   });
 
+  // ------------------------------------------------------ API gateway
+  // Optional: savings from a Recall gateway the user runs for their API usage.
+  const GW_KEY = 'recall.gateway';
+  async function gwLoad() {
+    const got = await chrome.storage.local.get(GW_KEY);
+    return got[GW_KEY] || null;
+  }
+  async function renderGateway() {
+    const conf = await gwLoad();
+    const out = $('#gw-stats');
+    $('#gw-forget').hidden = !conf;
+    $('#gw-url').value = conf ? conf.url : '';
+    $('#gw-key').value = conf && conf.key ? conf.key : '';
+    if (!conf) {
+      out.textContent = '';
+      return;
+    }
+    out.className = 'result no';
+    out.textContent = t('gwLoading', 'Checking the gateway…');
+    try {
+      const s = gateway.summarize(await gateway.fetchUsage(conf.url, conf.key));
+      out.textContent = t('gwStats', 'Last 24 h: saved {0} ({1}) on {2} API requests. Spent {3}; {4} answered from cache.', [s.saved, s.pct, s.requests, s.spent, s.hitRate]);
+      out.className = 'result yes';
+    } catch (err) {
+      out.textContent = t('gwError', 'Can’t reach the gateway ({0}). Is it running?', String(err.message || err));
+    }
+  }
+  $('#gw-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const url = gateway.normalizeUrl($('#gw-url').value);
+    if (!url) {
+      $('#gw-stats').textContent = t('gwBadUrl', 'That doesn’t look like a web address.');
+      return;
+    }
+    await chrome.storage.local.set({ [GW_KEY]: { url, key: $('#gw-key').value.trim() || null } });
+    renderGateway();
+  });
+  $('#gw-forget').addEventListener('click', async () => {
+    await chrome.storage.local.remove(GW_KEY);
+    renderGateway();
+  });
+
   $('#open-options').addEventListener('click', (e) => {
     e.preventDefault();
     chrome.runtime.openOptionsPage();
@@ -204,5 +246,6 @@
   renderPause();
   renderHealth();
   renderShortcut();
+  renderGateway();
   runTester();
 })();

@@ -301,5 +301,35 @@
   },
   "chatGone": {
     "message": "Ese chat se eliminó, así que Recall lo ha olvidado."
+  },
+  "secGateway": {
+    "message": "Ahorro en la API (gateway de Recall)"
+  },
+  "gwUrlPh": {
+    "message": "Dirección del gateway, p. ej. localhost:8787"
+  },
+  "gwKeyPh": {
+    "message": "Clave del gateway (rk-…), opcional en localhost"
+  },
+  "gwConnect": {
+    "message": "Conectar"
+  },
+  "gwForget": {
+    "message": "Desconectar"
+  },
+  "gwHint": {
+    "message": "¿Usas la API de Claude u OpenAI? Ejecuta el gateway de Recall para reducir su coste y conéctalo aquí para ver el ahorro."
+  },
+  "gwLoading": {
+    "message": "Consultando el gateway…"
+  },
+  "gwStats": {
+    "message": "Últimas 24 h: ahorraste {0} ({1}) en {2} solicitudes a la API. Gastaste {3}; {4} respondidas desde caché."
+  },
+  "gwError": {
+    "message": "No se puede conectar con el gateway ({0}). ¿Está en marcha?"
+  },
+  "gwBadUrl": {
+    "message": "Eso no parece una dirección web."
   }
 }

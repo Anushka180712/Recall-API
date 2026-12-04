@@ -301,5 +301,35 @@
   },
   "chatGone": {
     "message": "वह चैट डिलीट हो चुकी है, इसलिए Recall ने उसे भुला दिया।"
+  },
+  "secGateway": {
+    "message": "API बचत (Recall गेटवे)"
+  },
+  "gwUrlPh": {
+    "message": "गेटवे का पता, जैसे localhost:8787"
+  },
+  "gwKeyPh": {
+    "message": "गेटवे कुंजी (rk-…), localhost पर ज़रूरी नहीं"
+  },
+  "gwConnect": {
+    "message": "जोड़ें"
+  },
+  "gwForget": {
+    "message": "हटाएँ"
+  },
+  "gwHint": {
+    "message": "Claude या OpenAI API इस्तेमाल करते हैं? खर्च घटाने के लिए Recall गेटवे चलाएँ, फिर बचत देखने के लिए उसे यहाँ जोड़ें।"
+  },
+  "gwLoading": {
+    "message": "गेटवे से जानकारी ली जा रही है…"
+  },
+  "gwStats": {
+    "message": "पिछले 24 घंटे: {2} API अनुरोधों पर {0} ({1}) की बचत। खर्च {3}; {4} कैश से जवाब।"
+  },
+  "gwError": {
+    "message": "गेटवे तक नहीं पहुँच पाए ({0})। क्या वह चल रहा है?"
+  },
+  "gwBadUrl": {
+    "message": "यह वेब पता नहीं लगता।"
   }
 }

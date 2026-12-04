@@ -63,3 +63,7 @@ footer { padding: 10px 16px 14px; color: var(--muted); font-size: 11px; border-t
 body.page { width: auto; max-width: 560px; margin: 24px auto; border: 1px solid var(--line); border-radius: 16px; font-size: 14px; }
 body.page details { display: block; }
 body.page #open-options { display: none; }
+
+.gw-form { display: grid; gap: 6px; margin-top: 6px; }
+.gw-form input { width: 100%; padding: 7px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); font: inherit; font-size: 12px; }
+.gw-form input:focus { outline: 2px solid var(--accent); outline-offset: 0; }

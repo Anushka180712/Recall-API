@@ -301,5 +301,35 @@
   },
   "chatGone": {
     "message": "Ce chat a été supprimé, Recall l’a donc oublié."
+  },
+  "secGateway": {
+    "message": "Économies sur l’API (passerelle Recall)"
+  },
+  "gwUrlPh": {
+    "message": "Adresse de la passerelle, ex. localhost:8787"
+  },
+  "gwKeyPh": {
+    "message": "Clé de passerelle (rk-…), facultative en local"
+  },
+  "gwConnect": {
+    "message": "Connecter"
+  },
+  "gwForget": {
+    "message": "Déconnecter"
+  },
+  "gwHint": {
+    "message": "Vous utilisez l’API Claude ou OpenAI ? Lancez la passerelle Recall pour en réduire le coût, puis connectez-la ici pour voir les économies."
+  },
+  "gwLoading": {
+    "message": "Interrogation de la passerelle…"
+  },
+  "gwStats": {
+    "message": "Dernières 24 h : {0} économisés ({1}) sur {2} requêtes API. Dépensé {3} ; {4} servies depuis le cache."
+  },
+  "gwError": {
+    "message": "Passerelle injoignable ({0}). Est-elle lancée ?"
+  },
+  "gwBadUrl": {
+    "message": "Ce n’est pas une adresse web valide."
   }
 }
