@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Claude</title>
+    <style>
+      body { margin: 0; font: 15px/1.5 Georgia, serif; background: #f5f4ef; color: #222; }
+      main { max-width: 760px; margin: 0 auto; padding: 24px 16px 160px; }
+      [data-testid="user-message"] { background: #e9e6dc; border-radius: 12px; padding: 8px 12px; margin: 14px 0; }
+      .font-claude-response { padding: 4px 2px; margin: 10px 0; white-space: pre-wrap; }
+      fieldset { position: fixed; left: 50%; transform: translateX(-50%); bottom: 24px; width: min(720px, 92vw); border: 1px solid #ddd;
+        border-radius: 16px; background: #fff; padding: 12px; display: flex; gap: 8px; }
+      .ProseMirror { flex: 1; outline: none; min-height: 24px; }
+      button { border: 0; background: #c96442; color: #fff; border-radius: 8px; padding: 0 12px; cursor: pointer; }
+    </style>
+  </head>
+  <body>
+    <!-- A deliberately small stand-in for claude.ai, used only by the tests. -->
+    <main id="thread"></main>
+    <fieldset>
+      <div contenteditable="true" class="ProseMirror" data-testid="chat-input"></div>
+      <button type="button" aria-label="Send message">Send</button>
+    </fieldset>
+    <script>
+      const thread = document.getElementById('thread');
+      const box = document.querySelector('[data-testid="chat-input"]');
+      const chatId = () => (location.pathname.match(/\/chat\/([\w-]+)/) || [])[1] || null;
+
+      function add(role, text, streaming) {
+        const d = document.createElement('div');
+        if (role === 'user') d.dataset.testid = 'user-message';
+        else {
+          d.className = 'font-claude-response';
+          d.dataset.isStreaming = streaming ? 'true' : 'false';
+        }
+        d.textContent = text;
+        thread.append(d);
+        return d;
+      }
+
+      async function load() {
+        thread.replaceChildren();
+        const id = chatId();
+        if (!id) return;
+        const res = await fetch('/api/chat/' + id);
+        if (!res.ok) return;
+        const data = await res.json();
+        document.title = (data.title || 'Chat') + ' - Claude';
+        for (const m of data.messages) add(m.role, m.text, false);
+      }
+
+      async function send() {
+        const text = box.innerText.trim();
+        if (!text) return;
+        box.textContent = '';
+        add('user', text);
+        const res = await fetch('/api/send', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat: chatId(), text }) });
+        const { chat, answer } = await res.json();
+        if (chat !== chatId()) history.pushState({}, '', '/chat/' + chat);
+        // Streams in, like the real app.
+        const el = add('assistant', '', true);
+        let i = 0;
+        const timer = setInterval(() => {
+          i = Math.min(answer.length, i + 12);
+          el.textContent = answer.slice(0, i);
+          if (i >= answer.length) {
+            clearInterval(timer);
+            el.dataset.isStreaming = 'false';
+          }
+        }, 30);
+      }
+
+      box.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          send();
+        }
+      });
+      document.querySelector('button[aria-label="Send message"]').addEventListener('click', send);
+      window.addEventListener('popstate', load);
+      load();
+    </script>
+  </body>
+</html>

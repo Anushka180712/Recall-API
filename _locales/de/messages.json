@@ -3,7 +3,7 @@
     "message": "Recall – Schon gefragt?"
   },
   "extDescription": {
-    "message": "Erkennt, wenn du ChatGPT etwas erneut fragst, und bringt dich zum alten Chat. Dazu Chats mit einem Klick aufräumen."
+    "message": "Verhindert doppelte Fragen an ChatGPT oder Claude: nutzt Antworten erneut, kürzt Prompts und schont dein Limit."
   },
   "dlgTitleOne": {
     "message": "Das hast du schon gefragt"
@@ -301,5 +301,134 @@
   },
   "chatGone": {
     "message": "Dieser Chat wurde gelöscht, Recall hat ihn vergessen."
+  },
+  "secGateway": {
+    "message": "API-Ersparnis (Recall-Gateway)"
+  },
+  "gwUrlPh": {
+    "message": "Gateway-Adresse, z. B. localhost:8787"
+  },
+  "gwKeyPh": {
+    "message": "Gateway-Schlüssel (rk-…), lokal optional"
+  },
+  "gwConnect": {
+    "message": "Verbinden"
+  },
+  "gwForget": {
+    "message": "Trennen"
+  },
+  "gwHint": {
+    "message": "Du nutzt die Claude- oder OpenAI-API? Starte das Recall-Gateway, um Kosten zu senken, und verbinde es hier, um die Ersparnis zu sehen."
+  },
+  "gwLoading": {
+    "message": "Gateway wird abgefragt…"
+  },
+  "gwStats": {
+    "message": "Letzte 24 h: {0} gespart ({1}) bei {2} API-Anfragen. Ausgegeben {3}; {4} aus dem Cache beantwortet."
+  },
+  "gwError": {
+    "message": "Gateway nicht erreichbar ({0}). Läuft es?"
+  },
+  "gwBadUrl": {
+    "message": "Das sieht nicht wie eine Webadresse aus."
+  },
+  "copied": {
+    "message": "Kopiert"
+  },
+  "copyFailed": {
+    "message": "Markiere den Text, um ihn zu kopieren"
+  },
+  "copyAnswer": {
+    "message": "Kopieren"
+  },
+  "savedAnswer": {
+    "message": "Gespeicherte Antwort"
+  },
+  "clickToExpand": {
+    "message": "Klicken, um alles zu lesen"
+  },
+  "savedTitle": {
+    "message": "Dafür hast du schon eine Antwort"
+  },
+  "savedSub": {
+    "message": "Nutze sie und heb dir diese Nachricht für etwas Neues auf. Pläne begrenzen die Anzahl der Nachrichten, jede zählt."
+  },
+  "savedEarlier": {
+    "message": "Früher gefragt: „{0}“ ({1})"
+  },
+  "notSameAnswerTip": {
+    "message": "Diese Antwort vergessen und Nachricht senden"
+  },
+  "useAnswer": {
+    "message": "Diese Antwort nutzen"
+  },
+  "hintUse": {
+    "message": "Antwort nutzen"
+  },
+  "longChat": {
+    "message": "Dieser Chat hat etwa {0}k Tokens. {1} liest ihn bei jeder Nachricht komplett neu, das verbraucht dein Limit schneller. Ein neuer Chat mit kurzer Zusammenfassung ist günstiger."
+  },
+  "writeHandoff": {
+    "message": "Zusammenfassung anfordern"
+  },
+  "handoffPrompt": {
+    "message": "Fasse unser Gespräch in unter 200 Wörtern zusammen, damit ich es in einem neuen Chat fortsetzen kann: Ziel, wichtige Fakten und Entscheidungen, offene Punkte."
+  },
+  "trimLabel": {
+    "message": "Kürzen"
+  },
+  "trimCount": {
+    "message": "−{0} Wörter"
+  },
+  "trimTip": {
+    "message": "Entfernt Begrüßungen, Höflichkeitsfloskeln, Grußformeln und Füllwörter ({0}). Kürzere Prompts verbrauchen weniger Limit."
+  },
+  "trimmed": {
+    "message": "{0} Wörter gekürzt (etwa {1} Tokens)."
+  },
+  "savedOne": {
+    "message": "Eine Nachricht gespart. Dein Limit bleibt unberührt."
+  },
+  "secSavings": {
+    "message": "Gespart bei ChatGPT und Claude"
+  },
+  "svWeek": {
+    "message": "Nachrichten, die du diese Woche nicht senden musstest"
+  },
+  "svWeek1": {
+    "message": "Nachricht, die du diese Woche nicht senden musstest"
+  },
+  "svWords": {
+    "message": "Wörter gekürzt"
+  },
+  "svTokens": {
+    "message": "Tokens nicht neu gelesen"
+  },
+  "svAnswers": {
+    "message": "Gespeicherte Antworten"
+  },
+  "svHint": {
+    "message": "Chat-Pläne begrenzen, wie viel du alle paar Stunden senden kannst. Jede nicht wiederholte Nachricht bleibt für Neues übrig."
+  },
+  "svTotal": {
+    "message": "Insgesamt: {0} Nachrichten gespart ({1})."
+  },
+  "svEmpty": {
+    "message": "Noch nichts. Recall zählt hier jede gesparte Nachricht und jeden gekürzten Prompt."
+  },
+  "setReuse": {
+    "message": "Erhaltene Antworten anbieten statt erneut zu senden"
+  },
+  "setSaveAnswers": {
+    "message": "Antworten auf diesem Gerät speichern, um sie wiederzuverwenden"
+  },
+  "setCrossSite": {
+    "message": "Gespeicherte Antworten zwischen ChatGPT und Claude teilen"
+  },
+  "setTrim": {
+    "message": "„Kürzen“-Knopf bei langatmigen Prompts zeigen"
+  },
+  "setLongChat": {
+    "message": "Melden, wenn ein Chat so lang ist, dass er mein Limit frisst"
   }
 }

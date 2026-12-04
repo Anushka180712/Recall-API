@@ -222,11 +222,14 @@
     event.stopImmediatePropagation();
     store.bumpStat('suggestions').catch(() => {});
 
+    const answer = savedAnswerFor(prompt, decision.matches);
     overlay.showRedirect({
       prompt,
       matches: decision.matches,
+      answer,
       onOpen: (m) => {
         store.bumpStat('redirects').catch(() => {});
+        countRedirect(prompt, answer);
         openAndJump(m, prompt);
       },
       onAskAnyway: () => {
@@ -251,6 +254,24 @@
         resend(); // send the message you were about to send
       },
     });
+  }
+
+  /** Saved answer for the top match (from saver.js), shown inside the dialog. */
+  function savedAnswerFor(prompt, matches) {
+    try {
+      const top = matches && matches[0];
+      return (top && globalThis.RecallSaver && globalThis.RecallSaver.answerFor(prompt, top.conversationId)) || null;
+    } catch {
+      return null;
+    }
+  }
+
+  function countRedirect(prompt, answer) {
+    try {
+      if (globalThis.RecallSaver) globalThis.RecallSaver.countRedirect(prompt, answer);
+    } catch {
+      /* counting is best effort */
+    }
   }
 
   /** Run the rules for a prompt, log the outcome and record it for the popup. */
@@ -316,12 +337,15 @@
         letThrough(req.text);
         reply({ allow: true });
       };
+      const answer = savedAnswerFor(req.text, decision.matches);
       overlay.showRedirect({
         prompt: req.text,
         matches: decision.matches,
+        answer,
         onOpen: (m) => {
           reply({ allow: false });
           store.bumpStat('redirects').catch(() => {});
+          countRedirect(req.text, answer);
           openAndJump(m, req.text);
         },
         onAskAnyway: () => {
@@ -891,6 +915,11 @@
     listCache.data = null;
     state.dirty = true;
     flush(); // save now: a deleted chat must never come back
+    try {
+      if (globalThis.RecallSaver) globalThis.RecallSaver.forget(ids); // and neither may its saved answers
+    } catch {
+      /* best effort */
+    }
     if (known.length) log.info('forgot deleted chats', { count: known.length, why });
   }
 

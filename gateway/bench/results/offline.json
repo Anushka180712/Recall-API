@@ -1,0 +1,443 @@
+{
+  "meta": {
+    "live": false,
+    "seed": 7,
+    "date": "2026-12-04",
+    "qa": 600,
+    "chats": 4,
+    "turns": 18
+  },
+  "results": [
+    {
+      "workload": "Repeat-heavy (support bot, FAQ)",
+      "scenario": "Claude app on Sonnet 5.5",
+      "model": "claude-sonnet-5-5",
+      "requests": 712,
+      "cost": {
+        "baseline": 3.2107740000000016,
+        "recall": 0.57292708,
+        "qaBaseline": 2.2914019999999993,
+        "qaRecall": 0.19829819999999995,
+        "chatBaseline": 0.9193719999999997,
+        "chatRecall": 0.37462888000000005
+      },
+      "cache": {
+        "repeatShare": 0.8671875,
+        "hits": 491,
+        "hitRate": 0.7671875,
+        "repeatsCaught": 0.8792792792792793,
+        "wrongHits": 0,
+        "nearMissWrongHits": 0,
+        "nearMissPairs": 20
+      },
+      "routing": {
+        "misses": 221,
+        "downgraded": 148,
+        "underRouted": 47,
+        "hardToSmall": 0,
+        "hard": 22,
+        "escalated": 0,
+        "byModel": [
+          [
+            "claude-sonnet-5-5",
+            73
+          ],
+          [
+            "claude-haiku-5-5",
+            148
+          ]
+        ]
+      },
+      "tokens": {
+        "chatOriginal": 313136,
+        "chatSent": 313058,
+        "chatCacheRead": 244651
+      },
+      "latency": {
+        "hitP50": 0,
+        "hitP95": 1,
+        "missOverheadP50": 2,
+        "missOverheadP95": 3
+      },
+      "quality": null
+    },
+    {
+      "workload": "Repeat-heavy (support bot, FAQ)",
+      "scenario": "Same, routing off (cache and prompt levers only)",
+      "model": "claude-sonnet-5-5",
+      "requests": 712,
+      "cost": {
+        "baseline": 3.2107740000000016,
+        "recall": 1.0178135999999995,
+        "qaBaseline": 2.2914019999999993,
+        "qaRecall": 0.5738027999999996,
+        "chatBaseline": 0.9193719999999997,
+        "chatRecall": 0.4440108
+      },
+      "cache": {
+        "repeatShare": 0.8671875,
+        "hits": 491,
+        "hitRate": 0.7671875,
+        "repeatsCaught": 0.8792792792792793,
+        "wrongHits": 0,
+        "nearMissWrongHits": 0,
+        "nearMissPairs": 20
+      },
+      "routing": {
+        "misses": 221,
+        "downgraded": 0,
+        "underRouted": 0,
+        "hardToSmall": 0,
+        "hard": 22,
+        "escalated": 0,
+        "byModel": [
+          [
+            "claude-sonnet-5-5",
+            221
+          ]
+        ]
+      },
+      "tokens": {
+        "chatOriginal": 313136,
+        "chatSent": 313058,
+        "chatCacheRead": 246341
+      },
+      "latency": {
+        "hitP50": 0,
+        "hitP95": 1,
+        "missOverheadP50": 2,
+        "missOverheadP95": 3
+      },
+      "quality": null
+    },
+    {
+      "workload": "Repeat-heavy (support bot, FAQ)",
+      "scenario": "Claude app on Opus 5.5",
+      "model": "claude-opus-5-5",
+      "requests": 712,
+      "cost": {
+        "baseline": 6.421548000000003,
+        "recall": 1.0657843800000004,
+        "qaBaseline": 4.5828039999999985,
+        "qaRecall": 0.3263482000000002,
+        "chatBaseline": 1.8387439999999995,
+        "chatRecall": 0.73943618
+      },
+      "cache": {
+        "repeatShare": 0.8671875,
+        "hits": 491,
+        "hitRate": 0.7671875,
+        "repeatsCaught": 0.8792792792792793,
+        "wrongHits": 0,
+        "nearMissWrongHits": 0,
+        "nearMissPairs": 20
+      },
+      "routing": {
+        "misses": 221,
+        "downgraded": 158,
+        "underRouted": 49,
+        "hardToSmall": 0,
+        "hard": 22,
+        "escalated": 0,
+        "byModel": [
+          [
+            "claude-opus-5-5",
+            63
+          ],
+          [
+            "claude-haiku-5-5",
+            148
+          ],
+          [
+            "claude-sonnet-5-5",
+            10
+          ]
+        ]
+      },
+      "tokens": {
+        "chatOriginal": 313136,
+        "chatSent": 313058,
+        "chatCacheRead": 244651
+      },
+      "latency": {
+        "hitP50": 0,
+        "hitP95": 1,
+        "missOverheadP50": 2,
+        "missOverheadP95": 3
+      },
+      "quality": null
+    },
+    {
+      "workload": "Repeat-heavy (support bot, FAQ)",
+      "scenario": "OpenAI app on GPT-6.2 Sol",
+      "model": "gpt-6.2-sol",
+      "requests": 712,
+      "cost": {
+        "baseline": 3.2107740000000016,
+        "recall": 0.57206038,
+        "qaBaseline": 2.2914019999999993,
+        "qaRecall": 0.19829819999999995,
+        "chatBaseline": 0.9193719999999997,
+        "chatRecall": 0.37376218000000005
+      },
+      "cache": {
+        "repeatShare": 0.8671875,
+        "hits": 491,
+        "hitRate": 0.7671875,
+        "repeatsCaught": 0.8792792792792793,
+        "wrongHits": 0,
+        "nearMissWrongHits": 0,
+        "nearMissPairs": 20
+      },
+      "routing": {
+        "misses": 221,
+        "downgraded": 148,
+        "underRouted": 47,
+        "hardToSmall": 0,
+        "hard": 22,
+        "escalated": 0,
+        "byModel": [
+          [
+            "gpt-6.2-sol",
+            73
+          ],
+          [
+            "gpt-6-luna",
+            148
+          ]
+        ]
+      },
+      "tokens": {
+        "chatOriginal": 313136,
+        "chatSent": 313058,
+        "chatCacheRead": 244651
+      },
+      "latency": {
+        "hitP50": 0,
+        "hitP95": 1,
+        "missOverheadP50": 2,
+        "missOverheadP95": 3
+      },
+      "quality": null
+    },
+    {
+      "workload": "Mixed (general assistant)",
+      "scenario": "Claude app on Sonnet 5.5",
+      "model": "claude-sonnet-5-5",
+      "requests": 712,
+      "cost": {
+        "baseline": 2.9376760000000037,
+        "recall": 0.6852981800000013,
+        "qaBaseline": 2.0183040000000014,
+        "qaRecall": 0.3105868000000014,
+        "chatBaseline": 0.9193719999999997,
+        "chatRecall": 0.37471138000000004
+      },
+      "cache": {
+        "repeatShare": 0.521875,
+        "hits": 294,
+        "hitRate": 0.459375,
+        "repeatsCaught": 0.874251497005988,
+        "wrongHits": 0,
+        "nearMissWrongHits": 0,
+        "nearMissPairs": 20
+      },
+      "routing": {
+        "misses": 418,
+        "downgraded": 298,
+        "underRouted": 33,
+        "hardToSmall": 0,
+        "hard": 19,
+        "escalated": 0,
+        "byModel": [
+          [
+            "claude-sonnet-5-5",
+            120
+          ],
+          [
+            "claude-haiku-5-5",
+            298
+          ]
+        ]
+      },
+      "tokens": {
+        "chatOriginal": 313136,
+        "chatSent": 313083,
+        "chatCacheRead": 244651
+      },
+      "latency": {
+        "hitP50": 0,
+        "hitP95": 1,
+        "missOverheadP50": 3,
+        "missOverheadP95": 6
+      },
+      "quality": null
+    },
+    {
+      "workload": "Mixed (general assistant)",
+      "scenario": "Same, routing off (cache and prompt levers only)",
+      "model": "claude-sonnet-5-5",
+      "requests": 712,
+      "cost": {
+        "baseline": 2.9376760000000037,
+        "recall": 1.4020993999999989,
+        "qaBaseline": 2.0183040000000014,
+        "qaRecall": 0.9564385999999987,
+        "chatBaseline": 0.9193719999999997,
+        "chatRecall": 0.4456608
+      },
+      "cache": {
+        "repeatShare": 0.521875,
+        "hits": 294,
+        "hitRate": 0.459375,
+        "repeatsCaught": 0.874251497005988,
+        "wrongHits": 0,
+        "nearMissWrongHits": 0,
+        "nearMissPairs": 20
+      },
+      "routing": {
+        "misses": 418,
+        "downgraded": 0,
+        "underRouted": 0,
+        "hardToSmall": 0,
+        "hard": 19,
+        "escalated": 0,
+        "byModel": [
+          [
+            "claude-sonnet-5-5",
+            418
+          ]
+        ]
+      },
+      "tokens": {
+        "chatOriginal": 313136,
+        "chatSent": 313083,
+        "chatCacheRead": 246341
+      },
+      "latency": {
+        "hitP50": 0,
+        "hitP95": 1,
+        "missOverheadP50": 3,
+        "missOverheadP95": 5
+      },
+      "quality": null
+    },
+    {
+      "workload": "Mixed (general assistant)",
+      "scenario": "Claude app on Opus 5.5",
+      "model": "claude-opus-5-5",
+      "requests": 712,
+      "cost": {
+        "baseline": 5.8753520000000075,
+        "recall": 1.1570314800000023,
+        "qaBaseline": 4.036608000000003,
+        "qaRecall": 0.41751280000000207,
+        "chatBaseline": 1.8387439999999995,
+        "chatRecall": 0.7395186800000001
+      },
+      "cache": {
+        "repeatShare": 0.521875,
+        "hits": 294,
+        "hitRate": 0.459375,
+        "repeatsCaught": 0.874251497005988,
+        "wrongHits": 0,
+        "nearMissWrongHits": 0,
+        "nearMissPairs": 20
+      },
+      "routing": {
+        "misses": 418,
+        "downgraded": 357,
+        "underRouted": 34,
+        "hardToSmall": 0,
+        "hard": 19,
+        "escalated": 0,
+        "byModel": [
+          [
+            "claude-opus-5-5",
+            61
+          ],
+          [
+            "claude-haiku-5-5",
+            298
+          ],
+          [
+            "claude-sonnet-5-5",
+            59
+          ]
+        ]
+      },
+      "tokens": {
+        "chatOriginal": 313136,
+        "chatSent": 313083,
+        "chatCacheRead": 244651
+      },
+      "latency": {
+        "hitP50": 0,
+        "hitP95": 1,
+        "missOverheadP50": 3,
+        "missOverheadP95": 6
+      },
+      "quality": null
+    },
+    {
+      "workload": "Mixed (general assistant)",
+      "scenario": "OpenAI app on GPT-6.2 Sol",
+      "model": "gpt-6.2-sol",
+      "requests": 712,
+      "cost": {
+        "baseline": 2.9376760000000037,
+        "recall": 0.6844314800000013,
+        "qaBaseline": 2.0183040000000014,
+        "qaRecall": 0.3105868000000014,
+        "chatBaseline": 0.9193719999999997,
+        "chatRecall": 0.3738446800000001
+      },
+      "cache": {
+        "repeatShare": 0.521875,
+        "hits": 294,
+        "hitRate": 0.459375,
+        "repeatsCaught": 0.874251497005988,
+        "wrongHits": 0,
+        "nearMissWrongHits": 0,
+        "nearMissPairs": 20
+      },
+      "routing": {
+        "misses": 418,
+        "downgraded": 298,
+        "underRouted": 33,
+        "hardToSmall": 0,
+        "hard": 19,
+        "escalated": 0,
+        "byModel": [
+          [
+            "gpt-6.2-sol",
+            120
+          ],
+          [
+            "gpt-6-luna",
+            298
+          ]
+        ]
+      },
+      "tokens": {
+        "chatOriginal": 313136,
+        "chatSent": 313083,
+        "chatCacheRead": 244651
+      },
+      "latency": {
+        "hitP50": 0,
+        "hitP95": 1,
+        "missOverheadP50": 3,
+        "missOverheadP95": 5
+      },
+      "quality": null
+    }
+  ],
+  "extension": {
+    "requests": 640,
+    "repeats": 555,
+    "offered": 446,
+    "correct": 445,
+    "wrong": 1
+  }
+}

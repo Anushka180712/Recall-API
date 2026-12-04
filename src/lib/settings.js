@@ -23,6 +23,14 @@
     staleDays: 60,
     snoozeDays: 30, // how long "not helpful" silences a pair
     debug: false, // verbose console logs (includes prompt text); off by default
+    // Free-plan helpers (ChatGPT and Claude), see src/content/saver.js
+    saveAnswers: true, // keep answers you get, on this device only
+    reuseAnswers: true, // offer a saved answer instead of sending a repeat question
+    answerThreshold: 0.8, // similarity needed to offer a saved answer (higher than redirects)
+    crossSite: true, // offer answers saved on ChatGPT while on Claude, and the other way round
+    trimHelper: true, // "Trim N words" button above the message box
+    longChatNudge: true, // suggest a fresh chat when a chat gets long enough to eat your limit
+    longChatTokens: 30000, // ...from about this many tokens
   });
 
   const PRESETS = Object.freeze([
@@ -41,6 +49,8 @@
     nudgeMinSuggestions: [1, 100],
     staleDays: [7, 730],
     snoozeDays: [1, 365],
+    answerThreshold: [0.6, 0.98],
+    longChatTokens: [5000, 200000],
   };
 
   /** Merge stored values over defaults, dropping unknown keys and clamping numbers. */

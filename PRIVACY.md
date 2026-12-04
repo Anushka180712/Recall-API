@@ -1,21 +1,22 @@
 # Privacy Policy: Recall
 
-_Last updated: 21 November 2026_
+_Last updated: 4 December 2026_
 
-Recall is a browser extension that helps you avoid asking ChatGPT the same question twice and helps you clean up
-old chats. It is built to work entirely on your device.
+Recall is a browser extension that helps you avoid asking ChatGPT or Claude the same question twice, keeps
+answers you already got so they can be reused, and helps you clean up old ChatGPT chats. It is built to work entirely on your device.
 
 ## What Recall stores
 
 | Data | Where | Why |
 |---|---|---|
 | Text of prompts you sent or viewed on ChatGPT (max 400 characters each, max 5,000 prompts) and chat titles/ids | `chrome.storage.local` on your device | To recognise repeat questions. |
-| Usage counters (repeats avoided, chats cleaned) | `chrome.storage.local` | Shown in the popup. |
+| Answers you received on ChatGPT and Claude, with the question, chat link and title (max 16,000 characters each, max 400 answers) | `chrome.storage.local` on your device | To offer an answer you already have instead of sending a repeat question. Turn off with "Keep answers on this device". Deleting a chat in ChatGPT forgets its answers; "Forget everything" deletes them all. |
+| Usage counters (repeats avoided, chats cleaned, messages saved, words trimmed, an estimate of tokens saved), per day for the last 35 days | `chrome.storage.local` | Shown in the popup. |
 | "Not the same" choices and chats you chose to keep | `chrome.storage.local` | So Recall respects your choices. |
 | A pause end time, the last check's reason (with the first 80 characters of that prompt), and whether ChatGPT's message box was found | `chrome.storage.local` | Shown in the popup so you can see what Recall did and why. |
 | Settings (on/off, sensitivity, reminder preferences, debug logging) | `chrome.storage.sync` | So your preferences follow your Chrome profile. Contains no chat content. |
 
-Prompts typed in ChatGPT **temporary chats** are never stored.
+Prompts and answers in ChatGPT **temporary chats** and Claude **incognito chats** are never stored.
 
 ## What Recall sends, and to whom
 
@@ -41,14 +42,16 @@ anywhere.
 ## Your controls
 
 - **Export my data** (popup → Settings) downloads everything Recall stores as a JSON file.
-- **Forget everything** (popup → Settings) deletes the stored prompt index.
+- **Forget everything** (popup → Settings) deletes the stored prompt index and saved answers.
 - Uninstalling the extension deletes all of its stored data.
 
 ## Permissions
 
 - `storage`: to save the data described above on your device.
-- `scripting`: after an update, to re-attach Recall to ChatGPT tabs that are already open (only ChatGPT tabs).
-- Host access to `https://chatgpt.com/*` and `https://chat.openai.com/*`: to run on ChatGPT, and nowhere else.
+- `scripting`: after an update, to re-attach Recall to ChatGPT and Claude tabs that are already open (only those tabs).
+- Host access to `https://chatgpt.com/*`, `https://chat.openai.com/*` and `https://claude.ai/*`: to run on ChatGPT
+  and Claude, and nowhere else. On Claude, Recall reads the messages on the page (to keep answers) and the text in
+  the message box (to offer a saved answer or the Trim button). It makes no requests to Claude's servers.
 
 - The keyboard shortcut (`commands`, no permission prompt) only switches Recall on or off.
 

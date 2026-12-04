@@ -1,0 +1,10 @@
+# Only the gateway image is built from this folder.
+**/node_modules
+**/.recall*
+**/recall.config.json
+.git
+dist
+docs
+tests
+icons
+_locales

@@ -1,0 +1,18 @@
+# One command: docker compose up -d   then open http://localhost:8787
+# Keys can go in a .env file next to this one, or be added in the dashboard.
+services:
+  recall:
+    build:
+      context: .
+      dockerfile: gateway/Dockerfile
+    ports:
+      - "8787:8787"
+    environment:
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      RECALL_ADMIN_TOKEN: ${RECALL_ADMIN_TOKEN:-}
+    volumes:
+      - recall-data:/data
+    restart: unless-stopped
+volumes:
+  recall-data:

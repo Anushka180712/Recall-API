@@ -1,0 +1,22 @@
+{
+  "name": "recall-gateway",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Cut Claude and ChatGPT API costs without losing quality: semantic caching, model routing, prompt optimisation, batching and a monitoring dashboard behind one OpenAI- and Anthropic-compatible endpoint.",
+  "license": "MIT",
+  "main": "src/server.js",
+  "bin": { "recall-gateway": "bin/recall-gateway.js" },
+  "engines": { "node": ">=22.5" },
+  "scripts": {
+    "start": "node bin/recall-gateway.js start",
+    "mock": "node bin/recall-gateway.js start --mock",
+    "demo": "node bin/recall-gateway.js demo",
+    "key": "node bin/recall-gateway.js key",
+    "bench": "node bench/run.js",
+    "test": "RECALL_MOCK_LATENCY=0 node --test \"test/**/*.test.js\""
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.17.0",
+    "openai": "^7.69.0"
+  }
+}

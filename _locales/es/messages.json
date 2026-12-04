@@ -3,7 +3,7 @@
     "message": "Recall – ¿Ya lo preguntaste?"
   },
   "extDescription": {
-    "message": "Detecta cuando vas a preguntar a ChatGPT algo que ya preguntaste y te lleva a ese chat. Y limpia chats con un clic."
+    "message": "Evita preguntar dos veces lo mismo a ChatGPT o Claude: reutiliza respuestas, recorta textos y estira tu límite."
   },
   "dlgTitleOne": {
     "message": "Ya preguntaste esto"
@@ -301,5 +301,134 @@
   },
   "chatGone": {
     "message": "Ese chat se eliminó, así que Recall lo ha olvidado."
+  },
+  "secGateway": {
+    "message": "Ahorro en la API (gateway de Recall)"
+  },
+  "gwUrlPh": {
+    "message": "Dirección del gateway, p. ej. localhost:8787"
+  },
+  "gwKeyPh": {
+    "message": "Clave del gateway (rk-…), opcional en localhost"
+  },
+  "gwConnect": {
+    "message": "Conectar"
+  },
+  "gwForget": {
+    "message": "Desconectar"
+  },
+  "gwHint": {
+    "message": "¿Usas la API de Claude u OpenAI? Ejecuta el gateway de Recall para reducir su coste y conéctalo aquí para ver el ahorro."
+  },
+  "gwLoading": {
+    "message": "Consultando el gateway…"
+  },
+  "gwStats": {
+    "message": "Últimas 24 h: ahorraste {0} ({1}) en {2} solicitudes a la API. Gastaste {3}; {4} respondidas desde caché."
+  },
+  "gwError": {
+    "message": "No se puede conectar con el gateway ({0}). ¿Está en marcha?"
+  },
+  "gwBadUrl": {
+    "message": "Eso no parece una dirección web."
+  },
+  "copied": {
+    "message": "Copiado"
+  },
+  "copyFailed": {
+    "message": "Selecciona el texto para copiarlo"
+  },
+  "copyAnswer": {
+    "message": "Copiar"
+  },
+  "savedAnswer": {
+    "message": "Respuesta guardada"
+  },
+  "clickToExpand": {
+    "message": "Haz clic para leerla entera"
+  },
+  "savedTitle": {
+    "message": "Ya tienes una respuesta para esto"
+  },
+  "savedSub": {
+    "message": "Úsala y guarda este mensaje para algo nuevo. Los planes limitan cuántos mensajes puedes enviar, así que cada uno cuenta."
+  },
+  "savedEarlier": {
+    "message": "Antes preguntaste: «{0}» ({1})"
+  },
+  "notSameAnswerTip": {
+    "message": "Olvida esta respuesta guardada y envía tu mensaje"
+  },
+  "useAnswer": {
+    "message": "Usar esta respuesta"
+  },
+  "hintUse": {
+    "message": "usar respuesta"
+  },
+  "longChat": {
+    "message": "Este chat tiene unos {0}k tokens. {1} lo relee entero con cada mensaje nuevo, así que gasta tu límite más rápido. Seguir en un chat nuevo con un resumen corto sale más barato."
+  },
+  "writeHandoff": {
+    "message": "Escribir petición de resumen"
+  },
+  "handoffPrompt": {
+    "message": "Resume nuestra conversación en menos de 200 palabras para continuarla en un chat nuevo: el objetivo, los datos y decisiones clave, y lo que queda pendiente."
+  },
+  "trimLabel": {
+    "message": "Recortar"
+  },
+  "trimCount": {
+    "message": "−{0} palabras"
+  },
+  "trimTip": {
+    "message": "Quita saludos, fórmulas de cortesía, despedidas y muletillas ({0}). Los mensajes cortos gastan menos límite."
+  },
+  "trimmed": {
+    "message": "Se quitaron {0} palabras (unos {1} tokens)."
+  },
+  "savedOne": {
+    "message": "Un mensaje ahorrado. Tu límite sigue intacto."
+  },
+  "secSavings": {
+    "message": "Ahorro en ChatGPT y Claude"
+  },
+  "svWeek": {
+    "message": "mensajes que no tuviste que enviar esta semana"
+  },
+  "svWeek1": {
+    "message": "mensaje que no tuviste que enviar esta semana"
+  },
+  "svWords": {
+    "message": "Palabras recortadas"
+  },
+  "svTokens": {
+    "message": "Tokens no releídos"
+  },
+  "svAnswers": {
+    "message": "Respuestas guardadas"
+  },
+  "svHint": {
+    "message": "Los planes limitan lo que puedes enviar cada pocas horas. Cada mensaje que no repites es uno más para algo nuevo."
+  },
+  "svTotal": {
+    "message": "En total: {0} mensajes ahorrados ({1})."
+  },
+  "svEmpty": {
+    "message": "Aún nada. Recall lo cuenta aquí cuando te ahorra un mensaje o recorta un texto."
+  },
+  "setReuse": {
+    "message": "Ofrecer respuestas que ya recibí en vez de repetir"
+  },
+  "setSaveAnswers": {
+    "message": "Guardar respuestas en este dispositivo para reutilizarlas"
+  },
+  "setCrossSite": {
+    "message": "Compartir respuestas guardadas entre ChatGPT y Claude"
+  },
+  "setTrim": {
+    "message": "Mostrar el botón «Recortar» en textos largos"
+  },
+  "setLongChat": {
+    "message": "Avisarme cuando un chat sea tan largo que gaste mi límite"
   }
 }

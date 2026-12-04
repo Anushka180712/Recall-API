@@ -23,10 +23,16 @@
     meta: 'recall.meta',
     protected: 'recall.protected',
     last: 'recall.lastDecision',
+    answers: 'recall.answers',
+    savings: 'recall.savings',
   });
 
   const EMPTY_STATS = Object.freeze({ checks: 0, suggestions: 0, redirects: 0, overrides: 0, deleted: 0 });
   const DAY = 24 * 60 * 60 * 1000;
+
+  // What the free-plan helpers saved, per site and in total. Days are kept for
+  // the popup's "this week" figure (the last 35 days only).
+  const EMPTY_SAVINGS = Object.freeze({ messages: 0, tokens: 0, words: 0, trims: 0, reused: 0, redirects: 0, since: 0, days: {}, sites: {} });
 
   function createStore({ sync, local } = {}) {
     const chromeStorage = globalThis.chrome && globalThis.chrome.storage;
@@ -72,6 +78,7 @@
         const empty = new indexMod.HistoryIndex();
         empty.clear(now);
         await local.set({ [KEYS.index]: empty.toJSON() });
+        await local.remove(KEYS.answers); // "Forget everything" also forgets saved answers
         return empty;
       },
 
@@ -138,6 +145,42 @@
         return set;
       },
 
+      /** Saved answers (src/lib/answers.js), as stored JSON. */
+      async getAnswersJSON() {
+        return getOne(local, KEYS.answers, null);
+      },
+      async saveAnswersJSON(json) {
+        await local.set({ [KEYS.answers]: json });
+      },
+
+      async getSavings() {
+        return { ...EMPTY_SAVINGS, ...(await getOne(local, KEYS.savings, {})) };
+      },
+      /**
+       * Add to the savings counters.
+       * @param {{messages?: number, tokens?: number, words?: number, trims?: number, reused?: number, redirects?: number}} delta
+       * @param {string} site 'chatgpt' | 'claude'
+       */
+      async addSavings(delta, site = 'chatgpt', now = Date.now()) {
+        const s = await this.getSavings();
+        const day = new Date(now).toISOString().slice(0, 10);
+        const d = { ...(s.days[day] || {}) };
+        const st = { ...(s.sites[site] || {}) };
+        for (const [k, v] of Object.entries(delta)) {
+          const n = Number(v) || 0;
+          if (!(k in EMPTY_SAVINGS) || k === 'since' || k === 'days' || k === 'sites' || !n) continue;
+          s[k] = (s[k] || 0) + n;
+          d[k] = (d[k] || 0) + n;
+          st[k] = (st[k] || 0) + n;
+        }
+        const days = { ...s.days, [day]: d };
+        const cutoff = new Date(now - 35 * DAY).toISOString().slice(0, 10);
+        for (const k of Object.keys(days)) if (k < cutoff) delete days[k];
+        const next = { ...s, since: s.since || now, days, sites: { ...s.sites, [site]: st } };
+        await local.set({ [KEYS.savings]: next });
+        return next;
+      },
+
       async setLastDecision(d) {
         await local.set({ [KEYS.last]: d });
       },
@@ -153,6 +196,17 @@
         return out;
       },
     };
+  }
+
+  /** Totals for the last `days` days (default 7) from the per-day counters. */
+  function summarizeSavings(savings, { days = 7, now = Date.now() } = {}) {
+    const out = { messages: 0, tokens: 0, words: 0, trims: 0, reused: 0, redirects: 0 };
+    const cutoff = new Date(now - (days - 1) * DAY).toISOString().slice(0, 10);
+    for (const [day, d] of Object.entries((savings && savings.days) || {})) {
+      if (day < cutoff) continue;
+      for (const k of Object.keys(out)) out[k] += d[k] || 0;
+    }
+    return out;
   }
 
   /** In-memory chrome.storage area, used by tests and as a safe fallback. */
@@ -176,5 +230,5 @@
     };
   }
 
-  return { createStore, memoryArea, KEYS, EMPTY_STATS };
+  return { createStore, memoryArea, KEYS, EMPTY_STATS, EMPTY_SAVINGS, summarizeSavings };
 });

@@ -88,6 +88,20 @@
   .launcher:hover { opacity: 1; background: var(--accent); }
   .launcher svg { width: 20px; height: 20px; }
   a { color: var(--accent); }
+  .answer { position: relative; border: 1px solid var(--line); border-radius: 12px; margin: 0 0 14px; background: var(--bg); }
+  .answer .head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 8px 12px;
+    border-bottom: 1px solid var(--line); font-size: 12px; color: var(--muted); }
+  .answer .head b { color: var(--fg); font-weight: 600; }
+  .answer .body { padding: 10px 12px; white-space: pre-wrap; word-break: break-word; max-height: 38vh; overflow: auto;
+    font-size: 13.5px; line-height: 1.55; color: var(--fg); }
+  .answer.folded .body { max-height: 7.5em; overflow: hidden; -webkit-mask-image: linear-gradient(#000 60%, transparent); mask-image: linear-gradient(#000 60%, transparent); }
+  .note { font-size: 12px; color: var(--muted); margin: -6px 0 12px; }
+  .chip { position: absolute; pointer-events: auto; font: 600 12px/1 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    padding: 6px 10px 6px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--fg);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, .12); display: inline-flex; gap: 6px; align-items: center; animation: pop .12s ease-out; }
+  .chip:hover { background: var(--soft); filter: none; }
+  .chip .n { font-variant-numeric: tabular-nums; color: var(--ok); }
+  .chip svg { width: 14px; height: 14px; color: var(--muted); }
   @keyframes fade { from { opacity: 0; } }
   @keyframes pop { from { opacity: 0; transform: translateY(6px) scale(.98); } }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
@@ -131,8 +145,8 @@
   const FOCUSABLE = 'button:not([disabled]), input:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])';
 
   class Overlay {
-    constructor() {
-      this.host = document.createElement('recall-overlay');
+    constructor({ tag = 'recall-overlay' } = {}) {
+      this.host = document.createElement(tag);
       this.host.setAttribute('data-recall', '');
       this.shadow = this.host.attachShadow({ mode: 'open' });
       this.shadow.append(h('style', {}, STYLE));
@@ -257,6 +271,7 @@
           : t('dlgSub', 'Jump back to the earlier answer instead of starting over, or ask again for a new one.')),
         h('div', { class: 'you' }, o.prompt),
         h('ul', { class: 'matches' }, items),
+        o.answer ? this.answerBlock(o.answer, { folded: true }) : '',
         h('div', { class: 'row split' },
           h('button', { class: 'link', onclick: done(o.onCancel), 'data-testid': 'recall-cancel' }, t('keepEditing', 'Keep editing')),
           h('div', { class: 'row' },
@@ -503,6 +518,103 @@
         requestAnimationFrame(tick);
       };
       tick();
+    }
+
+    // --------------------------------------------------------- saved answers
+    /** The saved answer, with a copy button. */
+    answerBlock(entry, { folded = false } = {}) {
+      const body = h('div', { class: 'body', 'data-testid': 'recall-answer-text' }, entry.answer);
+      const copy = h('button', { class: 'link small', 'data-testid': 'recall-copy-answer', onclick: async () => {
+        try {
+          await navigator.clipboard.writeText(entry.answer);
+          copy.textContent = t('copied', 'Copied');
+        } catch {
+          copy.textContent = t('copyFailed', 'Select the text to copy it');
+        }
+      } }, t('copyAnswer', 'Copy'));
+      const site = entry.site === 'claude' ? 'Claude' : 'ChatGPT';
+      const box = h('div', { class: folded ? 'answer folded' : 'answer', 'data-testid': 'recall-answer' },
+        h('div', { class: 'head' }, h('span', {}, h('b', {}, t('savedAnswer', 'Saved answer')), ' · ', site, entry.at ? ` · ${relTime(entry.at)}` : ''), copy),
+        body);
+      if (folded) {
+        body.addEventListener('click', () => box.classList.remove('folded'));
+        body.title = t('clickToExpand', 'Click to read it all');
+      }
+      return box;
+    }
+
+    /**
+     * "You got an answer to this already": show it, so no message is spent.
+     * @param {object} o
+     * @param {string} o.prompt
+     * @param {object} o.entry saved answer
+     * @param {number} o.score
+     * @param {() => void} o.onUse     keep the saved answer, don't send
+     * @param {() => void} o.onOpen    open the chat it came from
+     * @param {() => void} o.onAskAnyway
+     * @param {() => void} o.onWrong   "not the same question": forget it and send
+     * @param {() => void} o.onCancel
+     */
+    showSavedAnswer(o) {
+      const done = (fn) => () => {
+        this.closeModal();
+        fn && fn();
+      };
+      const e = o.entry;
+      const card = h('div', { class: 'card wide', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'recall-saved-title', tabindex: '-1', 'data-testid': 'recall-saved-dialog' },
+        h('div', { class: 'brand', html: LOGO }, 'Recall'),
+        h('h2', { id: 'recall-saved-title' }, t('savedTitle', 'You already have an answer to this')),
+        h('p', {}, t('savedSub', 'Use it and keep this message for something new. Plans limit how many messages you can send, so every one counts.')),
+        h('div', { class: 'you' }, o.prompt),
+        h('div', { class: 'note' }, t('savedEarlier', 'Earlier you asked: “{0}” ({1})', [e.prompt, pct(o.score)])),
+        this.answerBlock(e),
+        h('div', { class: 'row split' },
+          h('div', { class: 'row' },
+            h('button', { class: 'link', onclick: done(o.onCancel), 'data-testid': 'recall-saved-cancel' }, t('keepEditing', 'Keep editing')),
+            h('button', { class: 'link', onclick: done(o.onWrong), 'data-testid': 'recall-saved-wrong', title: t('notSameAnswerTip', 'Forget this saved answer and send your message') }, t('notSame', 'Not the same'))),
+          h('div', { class: 'row' },
+            e.url ? h('button', { onclick: done(o.onOpen), 'data-testid': 'recall-saved-open' }, t('openChat', 'Open chat')) : '',
+            h('button', { onclick: done(o.onAskAnyway), 'data-testid': 'recall-saved-ask' }, t('askAnyway', 'Ask anyway')),
+            h('button', { class: 'primary', onclick: done(o.onUse), 'data-testid': 'recall-saved-use' }, t('useAnswer', 'Use this answer'))
+          )
+        ),
+        h('div', { class: 'hint' },
+          h('kbd', {}, 'U'), ' ', t('hintUse', 'use answer'), '  ·  ', h('kbd', {}, 'A'), ' ', t('hintAsk', 'ask anyway'), '  ·  ',
+          h('kbd', {}, 'Esc'), ' ', t('hintKeep', 'keep editing'))
+      );
+      this.openModal(card, { u: done(o.onUse), a: done(o.onAskAnyway), Escape: done(o.onCancel) });
+    }
+
+    // ------------------------------------------------------------ trim chip
+    /**
+     * A small button just above the message box: "Trim 12 words".
+     * Pass null to hide it.
+     * @param {{label: string, title?: string, anchor: Element, onClick: () => void}|null} o
+     */
+    setChip(o) {
+      this.mount();
+      if (!o || !o.anchor || !o.anchor.isConnected) {
+        if (this.chipEl) this.chipEl.remove();
+        this.chipEl = null;
+        return;
+      }
+      if (!this.chipEl) {
+        this.chipEl = h('button', { class: 'chip', type: 'button', 'data-testid': 'recall-trim-chip' });
+        this.chipEl.addEventListener('mousedown', (e) => e.preventDefault()); // keep the caret in the message box
+        this.chipEl.addEventListener('click', () => this.chipClick && this.chipClick());
+        this.layer.append(this.chipEl);
+      }
+      this.chipClick = o.onClick;
+      this.chipEl.replaceChildren(
+        h('span', { html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></svg>' }),
+        o.label,
+        o.count ? h('span', { class: 'n' }, o.count) : ''
+      );
+      this.chipEl.title = o.title || '';
+      const r = o.anchor.getBoundingClientRect();
+      const w = this.chipEl.offsetWidth || 120;
+      this.chipEl.style.top = `${Math.max(8, r.top - 36)}px`;
+      this.chipEl.style.left = `${Math.max(8, Math.min(window.innerWidth - w - 8, r.right - w))}px`;
     }
 
     // ------------------------------------------------------------- launcher

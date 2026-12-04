@@ -18,3 +18,8 @@ tests/e2e/.tmp/
 Thumbs.db
 *.log
 .env
+
+# Gateway
+.recall/
+.recall-demo/
+recall.config.json
