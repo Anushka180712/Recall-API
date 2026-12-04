@@ -5,7 +5,7 @@
  * Usage: npm run screenshots
  */
 const path = require('node:path');
-const { launch, typePrompt, recall, waitForRecall, ORIGIN, ROOT } = require('../tests/e2e/harness.js');
+const { launch, typePrompt, recall, waitForRecall, ORIGIN, CLAUDE, ROOT } = require('../tests/e2e/harness.js');
 
 const OUT = path.join(ROOT, 'docs', 'images');
 const shot = (page, name, opts = {}) => page.screenshot({ path: path.join(OUT, name), ...opts });
@@ -58,9 +58,38 @@ const SEED = [
     await recall(page, 'recall-confirm-cancel').click();
     await page.keyboard.press('Escape');
 
-    // 3. The popup, with the live tester filled in.
+    // 3. Free-plan helpers on Claude: a saved answer, and the Trim button.
+    const saver = (testid) => page.locator(`recall-saver [data-testid="${testid}"]`);
+    const claudeBox = page.locator('[data-testid="chat-input"]');
+    const claudeType = async (text) => {
+      await claudeBox.click();
+      await claudeBox.evaluate((el) => (el.textContent = ''));
+      await page.keyboard.type(text);
+    };
+    await page.goto(`${CLAUDE}/new`);
+    await page.locator('recall-saver').waitFor({ state: 'attached' });
+    await claudeType('What is the difference between a Docker container and a virtual machine?');
+    await page.keyboard.press('Enter');
+    await page.waitForURL(/\/chat\//);
+    await page.locator('.font-claude-response[data-is-streaming="false"]').last().waitFor();
+    await page.waitForTimeout(4000);
+    await page.goto(`${CLAUDE}/new`);
+    await page.locator('recall-saver').waitFor({ state: 'attached' });
+    await claudeType('docker container vs virtual machine');
+    await page.keyboard.press('Enter');
+    await saver('recall-saved-dialog').waitFor();
+    await page.waitForTimeout(300);
+    await shot(page, 'saved-answer-claude.png');
+    await saver('recall-saved-use').click();
+    await page.waitForTimeout(4000); // let the "message saved" note fade
+    await claudeType('Hi Claude! I hope you are doing well. Could you please explain how vaccines train the immune system? Thanks so much in advance!');
+    await saver('recall-trim-chip').waitFor();
+    await page.waitForTimeout(300);
+    await shot(page, 'trim-button.png', { clip: { x: 200, y: 520, width: 800, height: 240 } });
+
+    // 4. The popup, with the live tester filled in.
     const popup = await context.newPage();
-    await popup.setViewportSize({ width: 360, height: 560 });
+    await popup.setViewportSize({ width: 360, height: 640 });
     await popup.goto(`chrome-extension://${extensionId}/src/popup/popup.html`);
     await popup.fill('#test-input', 'difference between udp and tcp?');
     await popup.waitForTimeout(300);

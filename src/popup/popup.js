@@ -52,7 +52,7 @@
     $('#sv-answers').textContent = answers.toLocaleString();
     const sites = Object.entries(sv.sites || {}).filter(([, v]) => v.messages);
     $('#sv-total').textContent = sv.messages
-      ? t('svTotal', 'All time: {0} messages saved ({1}).', [sv.messages.toLocaleString(), sites.map(([k, v]) => `${k === 'claude' ? 'Claude' : 'ChatGPT'} ${v.messages}`).join(', ') || '–'])
+      ? t('svTotal', 'All time: {0} saved ({1}).', [sv.messages.toLocaleString(), sites.map(([k, v]) => `${k === 'claude' ? 'Claude' : 'ChatGPT'} ${v.messages}`).join(', ') || '–'])
       : t('svEmpty', 'Nothing yet. Recall counts here when it saves you a message or trims a prompt.');
   }
 

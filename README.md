@@ -11,7 +11,7 @@ and clears out stale chats in a few clicks instead of one by one.
 
 [![CI](https://github.com/Anushka180712/Recall-API/actions/workflows/ci.yml/badge.svg)](https://github.com/Anushka180712/Recall-API/actions/workflows/ci.yml)
 ![Manifest V3](https://img.shields.io/badge/Chrome-Manifest%20V3-4f46e5)
-![Tests](https://img.shields.io/badge/tests-189%20passing-059669)
+![Tests](https://img.shields.io/badge/tests-247%20passing-059669)
 ![Dependencies](https://img.shields.io/badge/runtime%20dependencies-0-059669)
 ![Languages](https://img.shields.io/badge/UI-6%20languages-0ea5e9)
 ![Privacy](https://img.shields.io/badge/data-stays%20on%20your%20device-7c3aed)
@@ -535,17 +535,23 @@ src/
     store.js                  chrome.storage persistence: settings, index, snoozes, stats, pause, health
     settings.js               defaults, presets and validation
     routes.js                 URL parsing (chat id, temporary chats)
+    answers.js                saved answers: store, find, and the guards against reusing the wrong one
+    trim.js                   the Trim rules (greetings, openers, sign-offs, filler; never code or quotes)
+    gateway.js                talks to a Recall gateway for the popup's API-savings figures
   content/
     content.js                wires everything to the page: send hook, learning, jump, import, cleanup
     page-hook.js              network safety net in the page's world: holds ChatGPT's send request until Recall checks it
     dom.js                    every ChatGPT selector, with fallbacks
-    overlay.js                dialog, cleanup panel, toasts, label, launcher (Shadow DOM, translated)
+    overlay.js                dialog, saved-answer dialog, Trim button, cleanup panel, toasts (Shadow DOM, translated)
+    sites.js                  ChatGPT and Claude page knowledge for the free-plan helpers, with fallbacks
+    saver.js                  free-plan helpers on both sites: keep answers, offer them, Trim, long-chat hint
   popup/                      popup + full settings page (popup.html?options=1)
   background/service-worker.js  defaults on install, re-inject after update, shortcut, OFF badge
 tests/
-  unit/                       165 Node tests for src/lib, translations and the manifest
-  e2e/                        24 real-browser tests (Chromium + the extension + a mock chat app)
-  fixtures/mock-chat.html     mock chat app used by the e2e tests and screenshots
+  unit/                       186 Node tests for src/lib, translations and the manifest
+  e2e/                        29 real-browser tests (Chromium + the extension + mock chat apps)
+  fixtures/mock-chat.html     mock ChatGPT used by the e2e tests and screenshots
+  fixtures/mock-claude.html   mock Claude, for the saved-answer and Trim tests
 scripts/
   package.js                  builds the Chrome and Firefox zips
   locales.py                  source of truth for translations
@@ -657,7 +663,7 @@ after each change. Turn on *Debug logging* to watch decisions in the console.
 
 ## Testing
 
-**189 automated tests** run on every push via GitHub Actions.
+**215 automated tests** for the extension, plus 32 for the gateway, run on every push via GitHub Actions.
 
 | Suite | Tests | What it covers |
 |---|---|---|
@@ -669,7 +675,9 @@ after each change. Turn on *Debug logging* to watch decisions in the console.
 | `store` | 10 | Persistence, merge, snoozes, pause/resume, health. |
 | `text` | 9 | Normalising and tokenising, including CJK, Hindi and other languages' filler words. |
 | `i18n`, `log`, `manifest`, `settings`, `routes` | 19 | Every locale has every key and placeholder within store limits; log levels and prompt redaction; every manifest file exists, libraries load in the right order, every `t('key')` used in code is translated; the Firefox manifest. |
+| `trim`, `answers` | 15 | Trimming removes greetings, openers, sign-offs and filler but never code, quotes or non-English text; saved answers match re-worded questions but never when numbers, names, quotes, negation or a comparison's direction differ; size limits; forgetting deleted chats. |
 | `jump` | 6 | Message id beats text, exact text, re-phrased matches, title-only matches, truncated long messages, no wrong guesses. |
+| **e2e: saved answers and Trim** (real Chromium, mock ChatGPT and mock Claude) | 5 | A repeat on Claude answered from the saved answer without sending; *Ask anyway* sends; different numbers never reuse; an answer saved on ChatGPT is offered on Claude and shown inside ChatGPT's redirect dialog; *Trim* and *Undo*; the long-chat hint; the popup's savings figures. |
 | **e2e** (real Chromium) | 24 | **Chats deleted from ChatGPT's own sidebar, or elsewhere, are forgotten and never suggested** (and undone deletes are re-learned), **The network safety net catching a send that skips the keyboard and the button** (Keep editing puts the text back, Ask anyway releases it, Take me there stops it), **Repeat after repeat in one page without reloading** (Esc, send button, *Ask anyway* covering exactly one send, switching chats, *Take me there*, then repeats there), **a re-injected copy taking over cleanly** (one dialog, one send), redirect, **several similar chats listed and any one opens at its own prompt**, Ask anyway, Esc, explicit "new answer", small talk, fresh info, same-chat repeats, *Not the same*, import and passive learning, bulk delete with confirmation, **undo**, **pause and resume**, **focus stays in the dialog**, popup tester and *Last message*, the **settings page**, exact pasted copies, *Take me there* landing on the right message (and below the sticky header) in a chat that renders late, jumps to the bottom and keeps the previous chat on screen during navigation, including matches that came only from the chat's title, refused deletes, reloading the extension mid-session, and a **speed test** (200 chats from a slow server in under 15 s). |
 
 The end-to-end tests serve a mock chat app ([`tests/fixtures/mock-chat.html`](tests/fixtures/mock-chat.html)) on

@@ -411,7 +411,7 @@
     "message": "Chat plans cap how much you can send every few hours. Each message you don’t repeat is one more you can spend on something new."
   },
   "svTotal": {
-    "message": "All time: {0} messages saved ({1})."
+    "message": "All time: {0} saved ({1})."
   },
   "svEmpty": {
     "message": "Nothing yet. Recall counts here when it saves you a message or trims a prompt."

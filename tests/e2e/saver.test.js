@@ -67,7 +67,7 @@ test('Claude: a repeat question is answered from the saved answer, without sendi
 
   const s = await savings(env);
   assert.equal(s.week, '1');
-  assert.match(s.total, /1 messages saved \(Claude 1\)/);
+  assert.match(s.total, /All time: 1 saved \(Claude 1\)/);
   assert.equal(s.answers, '1');
 });
 

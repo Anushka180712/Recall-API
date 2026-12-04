@@ -11,7 +11,7 @@ good the answers stayed.
 
 | Lever | What it does | What protects quality |
 |---|---|---|
-| **Response cache** | Repeated questions are answered instantly at no cost. Re-worded questions ("how do I reverse a linked list in python" vs "Python: reverse a linked list?") reuse the earlier answer too. | Only reused inside the identical setup (same model, system prompt, tools, history). Never for "latest/today/price" questions or "give me another one". Differing numbers, quoted text or negations block a match. Borderline matches are checked by a small model. A thumbs-down retires the answer. |
+| **Response cache** | Repeated questions are answered instantly at no cost. Re-worded questions ("how do I reverse a linked list in python" vs "Python: reverse a linked list?") reuse the earlier answer too. | Only reused inside the identical setup (same model, system prompt, tools, history). Never for "latest/today/price" questions or "give me another one". Differing numbers, quoted text, negations or names block a match. Borderline matches are checked by a small model. A thumbs-down retires the answer. |
 | **Model routing** | Easy prompts go to a small model (Claude Haiku 5.5, GPT-6 Luna), harder ones to a medium or large one. Ask for model `auto` and Recall picks. | Never routes above the model you asked for. Never moves a conversation to a cheaper model mid-way. Empty, refused or "I'm not sure" answers from a small model are redone on the requested model before you see them. Requests a different model could break (forced tool use, thinking blocks in history) are left alone. |
 | **Prompt optimisation** | Tidies whitespace, drops double-sent messages, and trims very long conversations. | Code blocks and assistant messages are never edited. Trimming keeps the first request and the latest turns and never splits a tool call from its result. |
 | **Provider prompt caching** | Shapes requests so Anthropic and OpenAI bill repeated prompt prefixes at their cache rate (about a tenth of the input price). | Turned on for Anthropic only when the prefix is likely to be read again, so you don't pay the cache-write premium for one-off prompts. |
@@ -30,8 +30,46 @@ And around them:
   cost and saving shown under every answer. Useful if you just want a cheaper way to chat with your own API key.
 - **Mock mode**: try everything, including the dashboard and the demo, without an API key or any spend.
 
+## What it actually saves (benchmark)
+
+Numbers from `npm run bench`, which replays a hand-written workload through a real gateway and compares it with
+sending every request straight to the model the app asked for. Full tables: [bench/results/offline.md](bench/results/offline.md).
+
+| Traffic | App asks for | Cost without Recall | With Recall | Saved | Saved with routing off |
+|---|---|---:|---:|---:|---:|
+| Repeat-heavy (support bot, FAQ: 87% of questions asked before) | Claude Sonnet 5.5 | $3.21 | $0.57 | **82%** | 68% |
+| Mixed (general assistant: 52% asked before, 40% one-offs) | Claude Sonnet 5.5 | $2.94 | $0.69 | **77%** | 52% |
+| Mixed | Claude Opus 5.5 | $5.88 | $1.16 | **80%** | |
+| Mixed | GPT-6.2 Sol | $2.94 | $0.68 | **77%** | |
+
+What the benchmark found, good and bad:
+
+- **Wrong cached answers: 0.** 88% of repeated questions (re-worded 2-4 ways) were answered from the cache, and none
+  of the 20 look-alike pairs ("convert 5 km" vs "50 km", "capital of Australia" vs "Austria") got the other's
+  answer. The first run got 2 of the 20 wrong ("into French" vs "into German", and "Is Python faster than
+  JavaScript?" vs the reverse); the name and comparison guards were added because of it.
+- **Hard tasks routed to a small model: 0.** System design, proofs, concurrency reviews and migrations stay on the
+  medium or large model. The first run sent some of them to the small model; new router signals fixed that.
+- **Where quality could slip:** 8-22% of the requests that reached a model went one tier below the tier we had
+  labelled them as needing. Almost all of them are short "explain X" questions (closures, OAuth, CAP theorem) that
+  went to Claude Haiku 5.5 or GPT-6 Luna. Our labels are cautious, but this is exactly what the quality monitor
+  and `--live` are for. If you'd rather not take that risk, turn routing off: the cache and prompt levers alone
+  still saved 52-68%.
+- **Long chats** (18 turns, full history re-sent each turn) cost 52-60% less, mostly because repeated history is
+  billed at the provider's cache rate.
+- **Speed:** the gateway adds 2-3 ms (p50/p95) to a request; cache hits come back in under 1 ms instead of seconds.
+
+What is real and what isn't in these numbers: cache hits, wrong hits, routing decisions, tokens sent and gateway
+overhead are measured. Prices are the providers' list prices. Offline the models are simulated, so answer length
+is the labelled length for each question (the same with and without Recall) and the provider prompt cache follows
+the providers' documented rules. **Answer quality is not measured offline.** With API keys,
+`npm run bench -- --live` sends real traffic (about 120 requests per scenario, a few dollars), has a judge model
+compare every routed or cached answer with the requested model's answer, and writes `bench/results/live.md`.
+Your savings depend mostly on how often your users repeat themselves: the dashboard shows your real numbers within a day.
+
 ## Contents
 
+1. [What it actually saves (benchmark)](#what-it-actually-saves-benchmark)
 1. [Quick start](#quick-start)
 2. [Connect your app](#connect-your-app)
 3. [How each lever works](#how-each-lever-works)
@@ -202,15 +240,16 @@ Guards, in order:
 ### Model routing
 
 Each request gets a complexity score between 0 and 1 from readable signals: the length of the ask and the context,
-code, maths, several questions in one, words like "prove", "design", "debug", "trade-offs", "step by step", tools,
+code, maths, several questions in one, words like "prove", "design", "debug", "trade-offs", "step by step", scale
+numbers ("100 million a day"), concurrency and distributed-systems terms, "including X, Y and Z" lists, tools,
 requested effort or thinking, long outputs, deep conversations; and, pulling the other way, "translate", "fix the
 grammar", "classify", "define", short simple questions. The score picks a tier:
 
 | Score | Tier | Claude | OpenAI |
 |---|---|---|---|
 | below 0.30 | small | `claude-haiku-5-5` | `gpt-6-luna` |
-| 0.30 to 0.62 | medium | `claude-sonnet-5-5` | `gpt-6.2-sol` |
-| 0.62 and up | large | `claude-opus-5-5` | `gpt-6.2-astra` |
+| 0.30 to 0.50 | medium | `claude-sonnet-5-5` | `gpt-6.2-sol` |
+| 0.50 and up | large | `claude-opus-5-5` | `gpt-6.2-astra` |
 
 The signals for every request are in the dashboard, and *Routing → Try a prompt* shows the decision for any text
 without sending it.
@@ -370,23 +409,58 @@ priced too and pass through unchanged.
 
 ## Deploying
 
+### One click
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/Anushka180712/Recall-API)
+
+Render reads [`render.yaml`](../render.yaml), builds the Docker image and asks for three values: an admin token
+(your dashboard password, pick a long one) and your Anthropic and/or OpenAI keys. Leave the keys empty if you'd
+rather paste them in the dashboard. The blueprint adds a 1 GB disk so the cache and history survive deploys;
+disks need a paid instance, so on the free instance delete the `disk` block (the data then resets on each deploy).
+
+**Railway:** New project, *Deploy from GitHub repo*, pick this repository. [`railway.json`](../railway.json) tells it
+to build `gateway/Dockerfile`. Add a volume mounted at `/data` and a public domain in the service settings.
+
+**Fly.io:** from the repository root, `fly launch --copy-config --no-deploy`, then
+`fly volumes create recall_data --size 1` and `fly deploy` ([`fly.toml`](../fly.toml)).
+
+### First run
+
+If the gateway starts without `RECALL_ADMIN_TOKEN`, the dashboard shows a setup screen: pick an admin token and
+paste your provider keys. So that nobody who finds the URL first can claim it, setup also asks for a one-time code
+that the gateway prints in its logs at startup (Render and Railway: the *Logs* tab; Docker: `docker compose logs`).
+Keys saved there live in the gateway's data file; environment variables always win over them. You can add, replace,
+remove and test provider keys later in *Settings → Provider keys*.
+
+<img src="../docs/images/gateway-setup.png" alt="First-run setup: setup code, admin token, Anthropic and OpenAI keys" width="520" />
+
+### Docker
+
 ```bash
 # from the repository root
+docker compose up -d          # builds gateway/Dockerfile, keeps data in a volume, port 8787
+docker compose logs recall    # shows the one-time setup code
+```
+
+Or without compose:
+
+```bash
 docker build -f gateway/Dockerfile -t recall-gateway .
-docker run -p 8787:8787 \
-  -e ANTHROPIC_API_KEY -e OPENAI_API_KEY \
-  -e RECALL_ADMIN_TOKEN=$(openssl rand -hex 24) \
+docker run -p 8787:8787 -e ANTHROPIC_API_KEY -e OPENAI_API_KEY -e RECALL_ADMIN_TOKEN=$(openssl rand -hex 24) \
   -v recall-data:/data recall-gateway
 ```
 
-Put it behind HTTPS (any reverse proxy) when it is reachable from other machines, and create a key per app. One
-process handles thousands of requests per minute; the database is a single SQLite file in `RECALL_DATA_DIR`.
+The image listens on `$PORT` when the host sets one (Render, Railway), otherwise 8787. Requests that arrive through
+a reverse proxy (an `X-Forwarded-For` header) never count as "this machine", so the localhost conveniences stay
+local. Put the gateway behind HTTPS when other machines reach it, and create a key per app. One process handles
+thousands of requests per minute; the database is a single SQLite file in `RECALL_DATA_DIR`.
 
 ## Development and tests
 
 ```bash
 cd gateway
-npm test                     # 30 tests: units, plus a real server driven over HTTP and through both official SDKs
+npm test                     # 32 tests: units, plus a real server driven over HTTP and through both official SDKs
+npm run bench                # the benchmark above (offline, ~5 seconds); add -- --live to use real models
 npm run demo                 # dashboard with sample data
 node scripts/screenshots.js  # regenerate docs/images/gateway-*.png (needs Playwright from the repo root)
 ```
@@ -409,8 +483,10 @@ gateway/
   src/budgets.js          budgets; src/alerts.js alerts and webhooks; src/auth.js keys
   src/metrics.js          dashboard aggregates; src/api.js admin API
   src/pricing.js          model catalogue and prices
+  src/setup.js            first-run setup and provider keys saved from the dashboard
   src/providers/          official SDK clients, and the mock models
   public/                 the dashboard (plain HTML, CSS and JS; no build step)
+  bench/                  benchmark workload (prompts.json), runner and results
 ```
 
 ## FAQ
