@@ -1,0 +1,18 @@
+{
+  "port": 8787,
+  "host": "127.0.0.1",
+  "cache": { "semantic": true, "embedder": "auto", "ttlHours": 168, "scope": "shared" },
+  "routing": {
+    "mode": "downgrade",
+    "tiers": {
+      "anthropic": { "small": "claude-haiku-5-5", "medium": "claude-sonnet-5-5", "large": "claude-opus-5-5" },
+      "openai": { "small": "gpt-6-luna", "medium": "gpt-6.2-sol", "large": "gpt-6.2-astra" }
+    }
+  },
+  "optimize": { "maxHistoryTokens": 48000, "keepLastTurns": 6 },
+  "quality": { "shadowRate": 0.05 },
+  "alerts": { "webhookUrl": null },
+  "pricing": {
+    "my-fine-tuned-model": { "provider": "openai", "tier": "medium", "input": 3, "output": 12 }
+  }
+}
