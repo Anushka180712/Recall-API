@@ -42,8 +42,11 @@ async function main() {
   Providers     ${providers.length ? providers.join(', ') : 'none configured; clients must send their own key'}
   Auth          ${gw.auth.openMode() ? 'open on localhost (create a key in the dashboard to require one)' : 'gateway keys required'}
 `);
-  if (!cfg.adminToken && cfg.host !== '127.0.0.1' && cfg.host !== 'localhost') {
-    console.warn('  Warning: listening beyond localhost without RECALL_ADMIN_TOKEN. The dashboard is only reachable from this machine.\n');
+  const code = !cfg.mock && gw.setup.setupCode();
+  if (code) {
+    console.log(`  First run: open the dashboard to finish setup (admin token and provider keys).
+  From another computer it asks for this one-time setup code:  ${code}
+`);
   }
 
   if (cmd === 'demo') {

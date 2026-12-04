@@ -57,6 +57,27 @@ function adminRoutes(gw) {
       if (method === 'POST' && p === '/api/keys') return send(res, 201, gw.auth.createKey(body || {}));
       if (method === 'DELETE' && (m = p.match(/^\/api\/keys\/([\w-]+)$/))) { gw.auth.revokeKey(m[1]); return send(res, 200, { ok: true }); }
 
+      if (method === 'GET' && p === '/api/providers') return send(res, 200, gw.setup.status());
+      if (method === 'PUT' && p === '/api/providers') {
+        const st = gw.setup.status();
+        for (const prov of ['anthropic', 'openai']) {
+          if (body[prov] !== undefined && st[prov].source === 'environment') {
+            return send(res, 409, { error: { message: `The ${prov} key comes from the environment. Change it there.` } });
+          }
+        }
+        gw.setup.setProviderKeys({ anthropic: body.anthropic, openai: body.openai });
+        return send(res, 200, gw.setup.status());
+      }
+      if (method === 'POST' && p === '/api/providers/test') {
+        const prov = body.provider === 'openai' ? 'openai' : 'anthropic';
+        const started = Date.now();
+        try {
+          const models = await gw.providers.listModels(prov);
+          return send(res, 200, { ok: true, models: models.length, ms: Date.now() - started });
+        } catch (err) {
+          return send(res, 200, { ok: false, message: err.message });
+        }
+      }
       if (method === 'GET' && p === '/api/settings') return send(res, 200, publicSettings(gw));
       if (method === 'PUT' && p === '/api/settings') {
         const patch = {};

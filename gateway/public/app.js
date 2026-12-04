@@ -696,7 +696,32 @@
     const models = await api('/api/models');
     const modelIds = { anthropic: models.models.filter((m) => m.provider === 'anthropic' && m.tier !== 'embedding').map((m) => m.id), openai: models.models.filter((m) => m.provider === 'openai' && m.tier !== 'embedding').map((m) => m.id) };
 
+    const prov = await api('/api/providers');
+    const keyRow = (id, label, placeholder) => {
+      const st = prov[id];
+      const input = h('input', { type: 'password', placeholder: st.configured ? `Saved: ${st.hint}` : placeholder, autocomplete: 'off', disabled: st.source === 'environment' });
+      const status = h('span', { class: 'faint', style: 'font-size:12px' },
+        st.source === 'environment' ? `Set by the environment (${st.hint}). Change it there.` : st.source === 'dashboard' ? `Saved here (${st.hint}).` : 'Not set. Apps can still send their own key.');
+      const test = h('button', { class: 'ghost small', disabled: !st.configured, onclick: async () => {
+        test.disabled = true;
+        const r = await api('/api/providers/test', { method: 'POST', body: { provider: id } }).catch((e) => ({ ok: false, message: e.message }));
+        status.textContent = r.ok ? `Works: ${r.models} models listed in ${r.ms} ms.` : `Didn't work: ${r.message}`;
+        test.disabled = false;
+      } }, 'Test');
+      const save = h('button', { class: 'small', disabled: st.source === 'environment', onclick: async () => {
+        try {
+          await api('/api/providers', { method: 'PUT', body: { [id]: input.value.trim() } });
+          toast(input.value.trim() ? `${label} key saved` : `${label} key removed`);
+          VIEWS.settings(el);
+        } catch (e) { toast(e.message); }
+      } }, 'Save');
+      return h('div', { class: 'field', style: 'grid-column:1/-1' }, h('span', {}, label + ' API key'), h('div', { class: 'row' }, input, save, test), status);
+    };
+
     el.replaceChildren(h('div', { class: 'settings' },
+      section('Provider keys', 'The keys the gateway uses for apps that send a gateway key (rk-…). They are stored in the gateway\'s data file; environment variables always take priority. Leave a box empty and save to remove a key.',
+        keyRow('anthropic', 'Anthropic', 'sk-ant-…'),
+        keyRow('openai', 'OpenAI', 'sk-…')),
       section('Response cache', 'Answer repeated and re-worded questions from stored answers. Questions that need fresh information or ask for a new answer are never cached.',
         check('Cache responses', bind('cache.enabled', 'checkbox')),
         check('Reuse answers for similar questions', bind('cache.semantic', 'checkbox'), 'Off = exact repeats only.'),
@@ -960,6 +985,37 @@ claude`],
     setTimeout(() => input.focus(), 30);
   }
 
+  /** First run on a hosted install: pick an admin token and add provider keys. */
+  function renderSetup(setup) {
+    const suggestion = Array.from(crypto.getRandomValues(new Uint8Array(18)), (b) => 'abcdefghjkmnpqrstuvwxyz23456789'[b % 31]).join('').replace(/(.{6})(?=.)/g, '$1-');
+    const code = h('input', { placeholder: 'ABCDE-FGHIJ', autocomplete: 'off', spellcheck: 'false', required: true });
+    const tokenIn = h('input', { value: suggestion, autocomplete: 'new-password', spellcheck: 'false', minlength: 12, required: true, class: 'mono' });
+    const ant = h('input', { type: 'password', placeholder: setup.providers.anthropic.configured ? 'Set by the environment' : 'sk-ant-… (optional)', disabled: setup.providers.anthropic.source === 'environment', autocomplete: 'off' });
+    const oai = h('input', { type: 'password', placeholder: setup.providers.openai.configured ? 'Set by the environment' : 'sk-… (optional)', disabled: setup.providers.openai.source === 'environment', autocomplete: 'off' });
+    const err = h('p', { class: 'bad', role: 'alert', style: 'min-height:1.2em;margin:0' });
+    const lbl = (text, input, hint) => h('label', { class: 'field' }, h('span', {}, text), input, hint ? h('span', { class: 'faint', style: 'font-size:12px' }, hint) : null);
+    $('#app').replaceChildren(h('div', { class: 'card login setup' },
+      h('div', { class: 'mark', style: 'padding:0' }, logo(), h('span', {}, 'recall')),
+      h('h2', { style: 'margin:14px 0 4px' }, 'Finish setting up'),
+      h('p', { class: 'muted', style: 'margin:0' }, 'Two minutes, once. Nothing is sent anywhere except to the providers you add.'),
+      h('form', { onsubmit: async (e) => {
+        e.preventDefault();
+        err.textContent = '';
+        const r = await fetch('/api/setup', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code: code.value, adminToken: tokenIn.value, anthropicKey: ant.value.trim(), openaiKey: oai.value.trim() }) });
+        const data = await r.json().catch(() => ({}));
+        if (!r.ok) { err.textContent = (data.error && data.error.message) || 'Setup failed'; return; }
+        localStorage.setItem(TOKEN_KEY, tokenIn.value);
+        boot();
+      } },
+        lbl('Setup code', code, 'Printed in the gateway\'s logs when it started (on Render or Railway: the Logs tab).'),
+        lbl('Admin token', tokenIn, 'Your password for this dashboard. Save it somewhere safe; it is also accepted as an API key.'),
+        lbl('Anthropic API key', ant),
+        lbl('OpenAI API key', oai, 'Add at least one, or let apps send their own provider key with each request.'),
+        err,
+        h('button', { class: 'primary', type: 'submit' }, 'Save and open the dashboard'))));
+    setTimeout(() => code.focus(), 30);
+  }
+
   function debounce(fn, wait) {
     let t;
     return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), wait); };
@@ -970,6 +1026,7 @@ claude`],
     if (theme) document.documentElement.dataset.theme = theme;
     const r = await fetch('/api/session', { headers: token() ? { authorization: 'Bearer ' + token() } : {} });
     state.session = await r.json();
+    if (state.session.setup) return renderSetup(state.session.setup);
     if (!state.session.authorized) return renderLogin();
     renderShell();
     window.addEventListener('hashchange', () => { closeDrawer(); route(); });

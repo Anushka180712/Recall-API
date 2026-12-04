@@ -12,6 +12,7 @@ const configMod = require('./config');
 const pricing = require('./pricing');
 const { open } = require('./db');
 const { Providers } = require('./providers');
+const { Setup } = require('./setup');
 const { ResponseCache } = require('./cache');
 const { LocalEmbedder, OpenAIEmbedder } = require('./embed');
 const { ProviderCache } = require('./providerCache');
@@ -41,7 +42,10 @@ function createGateway(opts = {}) {
   const base = configMod.load({ overrides: opts.config || {}, env: opts.env || process.env, file: opts.configFile });
   const db = open(base.dataDir);
   const log = opts.log || { info: console.log, warn: console.warn, error: console.error };
-  let current = configMod.applyOverrides(base, db.getSetting('overrides', {}));
+  const setup = new Setup(db, () => base, () => {
+    current = setup.apply(configMod.applyOverrides(base, db.getSetting('overrides', {})));
+  });
+  let current = setup.apply(configMod.applyOverrides(base, db.getSetting('overrides', {})));
   pricing.setOverrides(current.pricing);
 
   const gw = {
@@ -52,14 +56,15 @@ function createGateway(opts = {}) {
     saveSettings(patch) {
       const saved = configMod.merge(db.getSetting('overrides', {}), patch);
       db.setSetting('overrides', saved);
-      current = configMod.applyOverrides(base, saved);
+      current = setup.apply(configMod.applyOverrides(base, saved));
       return current;
     },
     resetSettings() {
       db.setSetting('overrides', {});
-      current = configMod.applyOverrides(base, {});
+      current = setup.apply(configMod.applyOverrides(base, {}));
       return current;
     },
+    setup,
   };
   gw.events.setMaxListeners(100);
   gw.providers = new Providers(gw.cfg);
@@ -77,6 +82,7 @@ function createGateway(opts = {}) {
   gw.alerts = new Alerts(db, gw.cfg, log);
   gw.budgets = new Budgets(db, gw.alerts);
   gw.auth = new Auth(db, gw.cfg);
+  gw.auth.setup = setup;
   gw.quality = new Quality({ db, cfg: () => current.quality, providers: gw.providers, log, cache: gw.cache, tiers: () => current.routing.tiers });
   gw.metrics = new Metrics(db);
   gw.sticky = {
@@ -151,7 +157,9 @@ async function handle(gw, admin, req, res) {
   let p = url.pathname.replace(/\/+$/, '') || '/';
   // Accept both /v1/... and SDK base URLs that already include /v1.
   p = p.replace(/^\/v1\/v1\//, '/v1/');
-  const remote = req.socket.remoteAddress;
+  // Behind a reverse proxy every request comes from 127.0.0.1, so a forwarded
+  // request never counts as "this machine".
+  const remote = req.headers['x-forwarded-for'] || req.headers.forwarded ? 'forwarded' : req.socket.remoteAddress;
   cors(req, res);
   if (req.method === 'OPTIONS') { res.writeHead(204); return res.end(); }
 
@@ -223,7 +231,25 @@ async function handle(gw, admin, req, res) {
   // ---- admin API --------------------------------------------------------------
   if (p.startsWith('/api/')) {
     if (p === '/api/session' && req.method === 'GET') {
-      return json(res, 200, { authorized: gw.auth.admin(req.headers, remote), needsToken: !!gw.cfg().adminToken || !isLoopback(remote), version: gw.version, mock: !!gw.cfg().mock });
+      // Hosted and not set up yet: the dashboard shows the setup screen.
+      // (On this machine the dashboard simply opens; keys can be added in Settings.)
+      const needsSetup = gw.setup.needed() && !gw.cfg().mock && !isLoopback(remote);
+      return json(res, 200, {
+        authorized: gw.auth.admin(req.headers, remote),
+        needsToken: !!gw.cfg().adminToken || !!gw.cfg().adminTokenHash || !isLoopback(remote),
+        setup: needsSetup ? { codeRequired: true, providers: gw.setup.status() } : null,
+        version: gw.version,
+        mock: !!gw.cfg().mock,
+      });
+    }
+    if (p === '/api/setup' && req.method === 'POST') {
+      try {
+        const out = gw.setup.complete(await readJson(req), isLoopback(remote));
+        gw.log.info('  First-run setup finished from the dashboard.');
+        return json(res, 200, out);
+      } catch (err) {
+        return json(res, err.status || 400, { error: { message: err.message } });
+      }
     }
     if (!gw.auth.admin(req.headers, remote)) return json(res, 401, { error: { message: 'Admin token required' } });
     const body = ['POST', 'PUT', 'PATCH'].includes(req.method) ? await readJson(req) : null;

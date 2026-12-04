@@ -254,3 +254,44 @@ test('quality: shadow evaluation scores routed answers', async (t) => {
   assert.equal(ev.reference_model, 'gpt-6.2-astra');
   assert.ok(ev.score >= 1 && ev.score <= 10);
 });
+
+test('first-run setup on a hosted install: setup code, admin token, provider keys', async (t) => {
+  const { gw, base, post, get } = await start({ mock: false });
+  t.after(() => gw.close());
+  const remote = { 'x-forwarded-for': '203.0.113.9' }; // as seen behind a host's proxy
+
+  // From this machine the dashboard simply opens.
+  const local = await get('/api/session');
+  assert.equal(local.authorized, true);
+  assert.equal(local.setup, null);
+
+  // From elsewhere: setup screen, nothing else.
+  const s = await get('/api/session', remote);
+  assert.equal(s.authorized, false);
+  assert.equal(s.setup.codeRequired, true);
+  assert.equal((await fetch(base + '/api/overview', { headers: remote })).status, 401);
+
+  const code = gw.setup.setupCode();
+  assert.match(code, /^[0-9A-F]{5}-[0-9A-F]{5}$/);
+  assert.equal((await post('/api/setup', { code: 'WRONG-CODE0', adminToken: 'a-long-admin-token' }, remote)).status, 403);
+  assert.equal((await post('/api/setup', { code, adminToken: 'short' }, remote)).status, 400);
+  assert.equal((await post('/api/setup', { code, adminToken: 'a-long-admin-token', anthropicKey: 'not-a-key' }, remote)).status, 400);
+  const ok = await post('/api/setup', { code, adminToken: 'a-long-admin-token', anthropicKey: 'sk-ant-test-0123456789abcdef' }, remote);
+  assert.equal(ok.status, 200);
+  assert.equal((await post('/api/setup', { code, adminToken: 'another-long-token' }, remote)).status, 409, 'only once');
+
+  // Now the token is required everywhere, the key is in use, and it's never shown.
+  assert.equal((await get('/api/session', remote)).setup, null);
+  assert.equal((await fetch(base + '/api/overview')).status, 401, 'localhost needs the token too once one is set');
+  const auth = { authorization: 'Bearer a-long-admin-token' };
+  assert.equal((await get('/api/session', { ...remote, ...auth })).authorized, true);
+  assert.equal(gw.providers.hasServerKey('anthropic'), true);
+  const prov = await get('/api/providers', auth);
+  assert.deepEqual(prov.anthropic, { configured: true, source: 'dashboard', hint: 'sk-ant-…cdef' });
+  assert.equal(JSON.stringify(prov).includes('0123456789'), false);
+
+  // Keys can be removed again.
+  const r = await fetch(base + '/api/providers', { method: 'PUT', headers: { 'content-type': 'application/json', ...auth }, body: JSON.stringify({ anthropic: '' }) });
+  assert.equal((await r.json()).anthropic.configured, false);
+  assert.equal(gw.providers.hasServerKey('anthropic'), false);
+});

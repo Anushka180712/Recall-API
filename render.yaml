@@ -1,0 +1,22 @@
+# Render Blueprint for the Recall gateway ("Deploy to Render" button in gateway/README.md).
+# Render asks for the values marked sync: false while creating the service.
+# The disk keeps the cache and history across deploys; it needs a paid instance.
+# On the free instance type, delete the "disk" block (data then resets on each deploy).
+services:
+  - type: web
+    name: recall-gateway
+    runtime: docker
+    dockerfilePath: ./gateway/Dockerfile
+    dockerContext: .
+    healthCheckPath: /healthz
+    envVars:
+      - key: RECALL_ADMIN_TOKEN
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
+    disk:
+      name: recall-data
+      mountPath: /data
+      sizeGB: 1

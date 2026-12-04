@@ -63,7 +63,7 @@ class Auth {
     const cfg = this.cfg();
     if (token) {
       if (cfg.gatewayKeys.some((k) => safeEqual(k, token))) return { ok: true, keyId: 'cfg:' + sha(token).slice(0, 8), project, providerKey: null };
-      if (cfg.adminToken && safeEqual(cfg.adminToken, token)) return { ok: true, keyId: 'dashboard', project: project || 'playground', providerKey: null };
+      if (this.isAdminToken(token)) return { ok: true, keyId: 'dashboard', project: project || 'playground', providerKey: null };
       const row = this.db.get('SELECT * FROM api_keys WHERE key_hash = ?', sha(token));
       if (row) {
         if (row.revoked) return { ok: false, status: 401, message: 'This gateway key was revoked.' };
@@ -79,11 +79,17 @@ class Auth {
     return { ok: false, status: 401, message: 'Missing API key. Send a gateway key as "Authorization: Bearer rk-..." or "x-api-key".' };
   }
 
+  isAdminToken(token) {
+    const cfg = this.cfg();
+    if (cfg.adminToken) return safeEqual(cfg.adminToken, token);
+    return !!(cfg.adminTokenHash && this.setup && this.setup.checkAdmin(token));
+  }
+
   /** Dashboard / admin API access. */
   admin(headers, remoteAddress) {
     const token = bearer(headers) || headers['x-recall-admin'];
     const cfg = this.cfg();
-    if (cfg.adminToken) return !!token && safeEqual(cfg.adminToken, token);
+    if (cfg.adminToken || cfg.adminTokenHash) return !!token && this.isAdminToken(token);
     return isLoopback(remoteAddress);
   }
 }
