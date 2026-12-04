@@ -31,6 +31,31 @@
     $('#stat-deleted').textContent = stats.deleted.toLocaleString();
   }
 
+  // ------------------------------------------- free-plan savings (saver.js)
+  const compact = (n) => {
+    try {
+      return new Intl.NumberFormat(undefined, { notation: 'compact', maximumFractionDigits: 1 }).format(n);
+    } catch {
+      return String(n);
+    }
+  };
+  async function renderSavings() {
+    const [sv, answersJSON] = await Promise.all([store.getSavings(), store.getAnswersJSON()]);
+    const week = storeMod.summarizeSavings(sv, { days: 7 });
+    $('#sv-week').textContent = week.messages.toLocaleString();
+    $('#sv-week-label').textContent = week.messages === 1
+      ? t('svWeek1', 'message you didn’t have to send this week')
+      : t('svWeek', 'messages you didn’t have to send this week');
+    $('#sv-words').textContent = compact(sv.words);
+    $('#sv-tokens').textContent = `≈ ${compact(sv.tokens)}`;
+    const answers = globalThis.Recall.answers ? globalThis.Recall.answers.AnswerStore.fromJSON(answersJSON).stats().answers : 0;
+    $('#sv-answers').textContent = answers.toLocaleString();
+    const sites = Object.entries(sv.sites || {}).filter(([, v]) => v.messages);
+    $('#sv-total').textContent = sv.messages
+      ? t('svTotal', 'All time: {0} messages saved ({1}).', [sv.messages.toLocaleString(), sites.map(([k, v]) => `${k === 'claude' ? 'Claude' : 'ChatGPT'} ${v.messages}`).join(', ') || '–'])
+      : t('svEmpty', 'Nothing yet. Recall counts here when it saves you a message or trims a prompt.');
+  }
+
   async function renderLastCheck() {
     const d = await store.getLastDecision();
     if (!d) return;
@@ -190,6 +215,7 @@
     index = await store.clearIndex();
     e.target.textContent = 'Forgotten';
     renderStats();
+    renderSavings();
     runTester();
   });
 
@@ -242,6 +268,7 @@
 
   renderSettings();
   renderStats();
+  renderSavings();
   renderLastCheck();
   renderPause();
   renderHealth();

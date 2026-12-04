@@ -3,7 +3,7 @@
  * page (content script) and the popup. It only:
  *   - seeds default settings on first install, and
  *   - after an install or update, injects the fresh content scripts into
- *     ChatGPT tabs that are already open, so Recall keeps working without the
+ *     ChatGPT and Claude tabs that are already open, so Recall keeps working without the
  *     user having to reload those tabs (the old copy steps aside by itself),
  *   - handles the keyboard shortcut (Alt+Shift+R by default) that turns Recall
  *     on or off, and shows "OFF" on the toolbar icon while it is off.
@@ -26,17 +26,22 @@ async function updateBadge() {
 async function injectIntoOpenTabs() {
   const scripts = chrome.runtime.getManifest().content_scripts || [];
   if (!scripts.length || !chrome.scripting) return;
-  const tabs = await chrome.tabs.query({ url: scripts[0].matches });
-  await Promise.all(
-    tabs.flatMap((tab) =>
-      // The page-world network hook first, then Recall itself.
-      [...scripts].reverse().map((script) =>
+  // Page-world hooks first, then each site's scripts in manifest order.
+  const ordered = [...scripts.filter((s) => s.world === 'MAIN'), ...scripts.filter((s) => s.world !== 'MAIN')];
+  const tabsFor = new Map();
+  for (const script of ordered) {
+    const key = script.matches.join(' ');
+    if (!tabsFor.has(key)) tabsFor.set(key, await chrome.tabs.query({ url: script.matches }).catch(() => []));
+  }
+  for (const script of ordered) {
+    await Promise.all(
+      tabsFor.get(script.matches.join(' ')).map((tab) =>
         chrome.scripting
           .executeScript({ target: { tabId: tab.id }, files: script.js, world: script.world === 'MAIN' ? 'MAIN' : 'ISOLATED' })
           .catch(() => {}) // discarded or restricted tabs: the page will load Recall on its next reload
       )
-    )
-  );
+    );
+  }
 }
 
 chrome.runtime.onInstalled.addListener(async ({ reason }) => {

@@ -121,3 +121,34 @@ test('a restored chat is not re-deleted by the stored "deleted" list', async () 
   const final = await store.loadIndex();
   assert.equal(final.promptsFor('c1').length, 1);
 });
+
+test('savings add up per day and per site, and summarize the last week', async () => {
+  const { createStore, memoryArea, summarizeSavings } = require('../../src/lib/store.js');
+  const s = createStore({ sync: memoryArea(), local: memoryArea() });
+  const day = 24 * 3600 * 1000;
+  const now = Date.UTC(2026, 11, 4, 12);
+  await s.addSavings({ messages: 1, tokens: 900, reused: 1 }, 'claude', now - 10 * day);
+  await s.addSavings({ messages: 2, tokens: 100, redirects: 2 }, 'chatgpt', now - day);
+  await s.addSavings({ words: 12, tokens: 16, trims: 1, bogus: 5 }, 'chatgpt', now);
+  const sv = await s.getSavings();
+  assert.equal(sv.messages, 3);
+  assert.equal(sv.tokens, 1016);
+  assert.equal(sv.sites.claude.messages, 1);
+  assert.equal(sv.sites.chatgpt.words, 12);
+  assert.equal('bogus' in sv, false);
+  const week = summarizeSavings(sv, { days: 7, now });
+  assert.equal(week.messages, 2);
+  assert.equal(week.words, 12);
+  // Old days are dropped after 35 days.
+  await s.addSavings({ messages: 1 }, 'chatgpt', now + 40 * day);
+  assert.equal(Object.keys((await s.getSavings()).days).length, 1);
+});
+
+test('"Forget everything" also forgets saved answers', async () => {
+  const { createStore, memoryArea } = require('../../src/lib/store.js');
+  const local = memoryArea();
+  const s = createStore({ sync: memoryArea(), local });
+  await s.saveAnswersJSON({ v: 1, entries: [{ id: 'a', prompt: 'p', answer: 'a'.repeat(30) }] });
+  await s.clearIndex();
+  assert.equal(await s.getAnswersJSON(), null);
+});

@@ -3,7 +3,7 @@
     "message": "Recall – Déjà demandé ?"
   },
   "extDescription": {
-    "message": "Repère quand vous reposez à ChatGPT une question déjà posée et vous y ramène. Plus un nettoyage des chats en un clic."
+    "message": "Évite de reposer la même question à ChatGPT ou Claude : réutilise les réponses, raccourcit les textes, ménage votre limite."
   },
   "dlgTitleOne": {
     "message": "Vous avez déjà posé cette question"
@@ -331,5 +331,104 @@
   },
   "gwBadUrl": {
     "message": "Ce n’est pas une adresse web valide."
+  },
+  "copied": {
+    "message": "Copié"
+  },
+  "copyFailed": {
+    "message": "Sélectionnez le texte pour le copier"
+  },
+  "copyAnswer": {
+    "message": "Copier"
+  },
+  "savedAnswer": {
+    "message": "Réponse enregistrée"
+  },
+  "clickToExpand": {
+    "message": "Cliquez pour tout lire"
+  },
+  "savedTitle": {
+    "message": "Vous avez déjà une réponse à cela"
+  },
+  "savedSub": {
+    "message": "Utilisez-la et gardez ce message pour autre chose. Les forfaits limitent le nombre de messages, chacun compte."
+  },
+  "savedEarlier": {
+    "message": "Vous aviez demandé : « {0} » ({1})"
+  },
+  "notSameAnswerTip": {
+    "message": "Oublier cette réponse et envoyer votre message"
+  },
+  "useAnswer": {
+    "message": "Utiliser cette réponse"
+  },
+  "hintUse": {
+    "message": "utiliser la réponse"
+  },
+  "longChat": {
+    "message": "Ce chat fait environ {0}k tokens. {1} le relit en entier à chaque message, ce qui use votre limite plus vite. Continuer dans un nouveau chat avec un court résumé coûte moins."
+  },
+  "writeHandoff": {
+    "message": "Rédiger une demande de résumé"
+  },
+  "handoffPrompt": {
+    "message": "Résume notre conversation en moins de 200 mots pour que je la poursuive dans un nouveau chat : l’objectif, les faits et décisions clés, et ce qui reste ouvert."
+  },
+  "trimLabel": {
+    "message": "Raccourcir"
+  },
+  "trimCount": {
+    "message": "−{0} mots"
+  },
+  "trimTip": {
+    "message": "Retire salutations, formules de politesse, signatures et mots de remplissage ({0}). Un message court use moins votre limite."
+  },
+  "trimmed": {
+    "message": "{0} mots retirés (environ {1} tokens)."
+  },
+  "savedOne": {
+    "message": "Un message économisé. Votre limite est intacte."
+  },
+  "secSavings": {
+    "message": "Économies sur ChatGPT et Claude"
+  },
+  "svWeek": {
+    "message": "messages que vous n’avez pas eu à envoyer cette semaine"
+  },
+  "svWeek1": {
+    "message": "message que vous n’avez pas eu à envoyer cette semaine"
+  },
+  "svWords": {
+    "message": "Mots retirés"
+  },
+  "svTokens": {
+    "message": "Tokens non relus"
+  },
+  "svAnswers": {
+    "message": "Réponses gardées"
+  },
+  "svHint": {
+    "message": "Les forfaits limitent ce que vous pouvez envoyer toutes les quelques heures. Chaque message non répété en libère un pour autre chose."
+  },
+  "svTotal": {
+    "message": "Au total : {0} messages économisés ({1})."
+  },
+  "svEmpty": {
+    "message": "Rien pour l’instant. Recall compte ici chaque message économisé ou texte raccourci."
+  },
+  "setReuse": {
+    "message": "Proposer les réponses déjà reçues au lieu de répéter"
+  },
+  "setSaveAnswers": {
+    "message": "Garder les réponses sur cet appareil pour les réutiliser"
+  },
+  "setCrossSite": {
+    "message": "Partager les réponses entre ChatGPT et Claude"
+  },
+  "setTrim": {
+    "message": "Afficher le bouton « Raccourcir » pour les textes verbeux"
+  },
+  "setLongChat": {
+    "message": "Me prévenir quand un chat devient assez long pour user ma limite"
   }
 }

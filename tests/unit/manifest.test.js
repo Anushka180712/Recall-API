@@ -38,9 +38,35 @@ test('content scripts load every library before the code that needs it', () => {
   assert.equal(js[js.length - 1], 'src/content/content.js');
 });
 
+test('every content-script group loads its libraries in order, counting earlier groups on the same site', () => {
+  const loaded = new Map(); // site pattern -> files already injected there
+  for (const group of manifest.content_scripts) {
+    if (group.world === 'MAIN') continue;
+    const key = group.matches.join(' ');
+    const before = loaded.get(key) || [];
+    const js = [...before, ...group.js];
+    for (const file of group.js.filter((f) => f.startsWith('src/lib/') && f !== 'src/lib/umd.js')) {
+      const deps = (read(file).match(/RecallDefine\('\w+', \[([^\]]*)\]/) || [])[1] || '';
+      for (const dep of deps.match(/\w+/g) || []) {
+        const at = js.indexOf(`src/lib/${dep}.js`);
+        assert.ok(at >= 0 && at < js.indexOf(file), `${dep} must load before ${file} on ${key}`);
+      }
+    }
+    if (group.js.includes('src/content/saver.js')) {
+      for (const need of ['src/lib/umd.js', 'src/lib/i18n.js', 'src/lib/log.js', 'src/lib/store.js', 'src/content/overlay.js', 'src/content/sites.js']) {
+        assert.ok(js.indexOf(need) >= 0 && js.indexOf(need) < js.indexOf('src/content/saver.js'), `${need} before saver.js on ${key}`);
+      }
+    }
+    loaded.set(key, js);
+  }
+  const sites = manifest.content_scripts.flatMap((c) => c.matches);
+  assert.ok(sites.includes('https://claude.ai/*'), 'Claude is supported');
+  for (const m of sites) assert.ok(manifest.host_permissions.includes(m), `host permission for ${m}`);
+});
+
 test('every __MSG_ key and every t("key") used in code exists in English', () => {
   for (const [, key] of JSON.stringify(manifest).matchAll(/__MSG_(\w+)__/g)) assert.ok(en[key], key);
-  const sources = ['src/content/content.js', 'src/content/overlay.js', 'src/popup/popup.js'].map(read).join('\n');
+  const sources = ['src/content/content.js', 'src/content/overlay.js', 'src/content/saver.js', 'src/popup/popup.js'].map(read).join('\n');
   for (const [, key] of sources.matchAll(/\bt\('(\w+)'\s*[,)]/g)) assert.ok(en[key], `missing translation key: ${key}`);
   for (const [, key] of read('src/popup/popup.html').matchAll(/data-i18n(?:-placeholder|-title)?="(\w+)"/g)) assert.ok(en[key], key);
 });

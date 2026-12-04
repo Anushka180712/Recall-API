@@ -11,6 +11,46 @@ const { chromium } = require('playwright');
 const ROOT = path.resolve(__dirname, '..', '..');
 const FIXTURE = fs.readFileSync(path.join(ROOT, 'tests', 'fixtures', 'mock-chat.html'), 'utf8');
 const ORIGIN = 'https://chatgpt.com';
+const CLAUDE = 'https://claude.ai';
+const CLAUDE_FIXTURE = fs.readFileSync(path.join(ROOT, 'tests', 'fixtures', 'mock-claude.html'), 'utf8');
+
+/** In-memory stand-in for claude.ai: chats with messages, and every send. */
+class MockClaude {
+  constructor() {
+    this.chats = new Map();
+    this.sends = [];
+    this.next = 1;
+  }
+
+  addChat({ id, title = 'Chat', messages = [] }) {
+    this.chats.set(id, { id, title, messages });
+  }
+
+  async handle(route) {
+    const req = route.request();
+    const url = new URL(req.url());
+    const json = (body, status = 200) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) });
+    if (url.pathname === '/api/send' && req.method() === 'POST') {
+      const { chat, text } = JSON.parse(req.postData());
+      let id = chat;
+      if (!id || !this.chats.has(id)) {
+        id = `0000000${this.next++}-claude-chat`;
+        this.addChat({ id, title: text.slice(0, 40) });
+      }
+      const answer = `Claude's answer to: ${text}. It explains the idea step by step.`;
+      this.chats.get(id).messages.push({ role: 'user', text }, { role: 'assistant', text: answer });
+      this.sends.push({ chat: id, text });
+      return json({ chat: id, answer });
+    }
+    const m = url.pathname.match(/^\/api\/chat\/([\w-]+)$/);
+    if (m) {
+      const c = this.chats.get(m[1]);
+      return c ? json(c) : json({}, 404);
+    }
+    if (req.resourceType() === 'document') return route.fulfill({ status: 200, contentType: 'text/html', body: CLAUDE_FIXTURE });
+    return route.fulfill({ status: 404, body: '' });
+  }
+}
 const DAY = 86400000;
 
 /**
@@ -130,6 +170,8 @@ async function launch(seed, { deviceScaleFactor = 1, viewport = { width: 1280, h
     args: [`--disable-extensions-except=${ROOT}`, `--load-extension=${ROOT}`, '--no-sandbox'],
   });
   await context.route(`${ORIGIN}/**`, (route) => server.handle(route));
+  const claude = new MockClaude();
+  await context.route(`${CLAUDE}/**`, (route) => claude.handle(route));
 
   let [worker] = context.serviceWorkers();
   if (!worker) worker = await context.waitForEvent('serviceworker', { timeout: 10000 });
@@ -141,7 +183,7 @@ async function launch(seed, { deviceScaleFactor = 1, viewport = { width: 1280, h
     fs.rmSync(userDataDir, { recursive: true, force: true });
   }
 
-  return { context, page, server, extensionId, worker, close };
+  return { context, page, server, claude, extensionId, worker, close };
 }
 
 /** Type into the mock composer like a user would. */
@@ -159,4 +201,4 @@ async function waitForRecall(page) {
   await page.locator('recall-overlay').waitFor({ state: 'attached', timeout: 10000 });
 }
 
-module.exports = { launch, typePrompt, recall, waitForRecall, ORIGIN, ROOT, DAY };
+module.exports = { launch, typePrompt, recall, waitForRecall, ORIGIN, CLAUDE, ROOT, DAY };

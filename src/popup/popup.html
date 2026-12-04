@@ -36,6 +36,18 @@
       <div><b id="stat-deleted">0</b><span data-i18n="statDeleted">chats cleaned</span></div>
     </section>
 
+    <section id="savings" class="savings" data-testid="savings">
+      <h2 data-i18n="secSavings">Saved on ChatGPT and Claude</h2>
+      <p class="big"><b id="sv-week">0</b> <span id="sv-week-label" data-i18n="svWeek">messages you didn’t have to send this week</span></p>
+      <dl class="figs">
+        <div><dt data-i18n="svWords">Words trimmed</dt><dd id="sv-words">0</dd></div>
+        <div><dt data-i18n="svTokens">Tokens not re-read</dt><dd id="sv-tokens">0</dd></div>
+        <div><dt data-i18n="svAnswers">Answers kept</dt><dd id="sv-answers">0</dd></div>
+      </dl>
+      <p class="hint" id="sv-total" data-testid="savings-total"></p>
+      <p class="hint" data-i18n="svHint">Chat plans cap how much you can send every few hours. Each message you don’t repeat is one more you can spend on something new.</p>
+    </section>
+
     <section>
       <h2 data-i18n="secSensitivity">Sensitivity</h2>
       <div class="segmented" role="radiogroup" aria-label="Sensitivity" id="presets"></div>
@@ -80,6 +92,11 @@
 
     <details id="settings-box">
       <summary data-i18n="settings">Settings</summary>
+      <label class="row"><input type="checkbox" data-setting="reuseAnswers" /> <span data-i18n="setReuse">Offer answers I already got instead of sending a repeat</span></label>
+      <label class="row"><input type="checkbox" data-setting="saveAnswers" /> <span data-i18n="setSaveAnswers">Keep answers on this device so they can be reused</span></label>
+      <label class="row"><input type="checkbox" data-setting="crossSite" /> <span data-i18n="setCrossSite">Share saved answers between ChatGPT and Claude</span></label>
+      <label class="row"><input type="checkbox" data-setting="trimHelper" /> <span data-i18n="setTrim">Show the “Trim” button for wordy prompts</span></label>
+      <label class="row"><input type="checkbox" data-setting="longChatNudge" /> <span data-i18n="setLongChat">Tell me when a chat is long enough to eat my limit</span></label>
       <label class="row"><input type="checkbox" data-setting="freshnessGuard" /> <span data-i18n="setFresh">Skip time-sensitive questions (news, prices, “latest”)</span></label>
       <label class="row"><input type="checkbox" data-setting="passiveIndexing" /> <span data-i18n="setPassive">Learn from chats I open</span></label>
       <label class="row"><input type="checkbox" data-setting="cleanupNudge" /> <span data-i18n="setNudge">Remind me to clean up stale chats</span></label>
@@ -105,6 +122,7 @@
     <script src="../lib/historyIndex.js"></script>
     <script src="../lib/settings.js"></script>
     <script src="../lib/store.js"></script>
+    <script src="../lib/answers.js"></script>
     <script src="../lib/gateway.js"></script>
     <script src="popup.js"></script>
   </body>

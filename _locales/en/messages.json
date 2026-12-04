@@ -3,7 +3,7 @@
     "message": "Recall – Already Asked That?"
   },
   "extDescription": {
-    "message": "Spots when you're about to ask ChatGPT something you already asked and takes you to that chat. Plus one-click chat cleanup."
+    "message": "Stops you asking ChatGPT or Claude the same thing twice: reuses saved answers, trims wordy prompts and stretches your limit."
   },
   "dlgTitleOne": {
     "message": "You already asked this"
@@ -331,5 +331,104 @@
   },
   "gwBadUrl": {
     "message": "That doesn’t look like a web address."
+  },
+  "copied": {
+    "message": "Copied"
+  },
+  "copyFailed": {
+    "message": "Select the text to copy it"
+  },
+  "copyAnswer": {
+    "message": "Copy"
+  },
+  "savedAnswer": {
+    "message": "Saved answer"
+  },
+  "clickToExpand": {
+    "message": "Click to read it all"
+  },
+  "savedTitle": {
+    "message": "You already have an answer to this"
+  },
+  "savedSub": {
+    "message": "Use it and keep this message for something new. Plans limit how many messages you can send, so every one counts."
+  },
+  "savedEarlier": {
+    "message": "Earlier you asked: “{0}” ({1})"
+  },
+  "notSameAnswerTip": {
+    "message": "Forget this saved answer and send your message"
+  },
+  "useAnswer": {
+    "message": "Use this answer"
+  },
+  "hintUse": {
+    "message": "use answer"
+  },
+  "longChat": {
+    "message": "This chat is about {0}k tokens long. {1} re-reads all of it for every new message, so it uses your limit faster. Continuing in a fresh chat with a short summary is cheaper."
+  },
+  "writeHandoff": {
+    "message": "Write a summary request"
+  },
+  "handoffPrompt": {
+    "message": "Summarize our conversation so far in under 200 words so I can continue it in a new chat: the goal, the key facts and decisions, and what is still open."
+  },
+  "trimLabel": {
+    "message": "Trim"
+  },
+  "trimCount": {
+    "message": "−{0} words"
+  },
+  "trimTip": {
+    "message": "Remove greetings, polite openers, sign-offs and filler words ({0}). Shorter prompts use less of your limit."
+  },
+  "trimmed": {
+    "message": "Trimmed {0} words (about {1} tokens)."
+  },
+  "savedOne": {
+    "message": "One message saved. Your limit is untouched."
+  },
+  "secSavings": {
+    "message": "Saved on ChatGPT and Claude"
+  },
+  "svWeek": {
+    "message": "messages you didn’t have to send this week"
+  },
+  "svWeek1": {
+    "message": "message you didn’t have to send this week"
+  },
+  "svWords": {
+    "message": "Words trimmed"
+  },
+  "svTokens": {
+    "message": "Tokens not re-read"
+  },
+  "svAnswers": {
+    "message": "Answers kept"
+  },
+  "svHint": {
+    "message": "Chat plans cap how much you can send every few hours. Each message you don’t repeat is one more you can spend on something new."
+  },
+  "svTotal": {
+    "message": "All time: {0} messages saved ({1})."
+  },
+  "svEmpty": {
+    "message": "Nothing yet. Recall counts here when it saves you a message or trims a prompt."
+  },
+  "setReuse": {
+    "message": "Offer answers I already got instead of sending a repeat"
+  },
+  "setSaveAnswers": {
+    "message": "Keep answers on this device so they can be reused"
+  },
+  "setCrossSite": {
+    "message": "Share saved answers between ChatGPT and Claude"
+  },
+  "setTrim": {
+    "message": "Show the “Trim” button for wordy prompts"
+  },
+  "setLongChat": {
+    "message": "Tell me when a chat is long enough to eat my limit"
   }
 }
