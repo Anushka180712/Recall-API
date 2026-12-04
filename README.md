@@ -23,6 +23,30 @@ and clears out stale chats in a few clicks instead of one by one.
 
 ---
 
+## New: the Recall gateway (cut your Claude and ChatGPT API bill)
+
+The extension saves you from asking ChatGPT the same thing twice. The **[Recall gateway](gateway/README.md)** does the
+same for your API spend. It is a small self-hosted server that sits between your app and Anthropic or OpenAI and
+lowers the bill without lowering answer quality:
+
+- **Semantic cache** reuses earlier answers to the same or reworded questions, with guards for numbers, quotes and negation.
+- **Model routing** sends easy prompts to a cheaper model and escalates if the answer looks weak.
+- **Prompt optimization** trims long histories and turns on provider prompt caching automatically.
+- **Batching** queues work that is not real time and runs it through the Batch APIs at half price.
+- **Monitoring** shows cost, savings by lever, latency, cache hits and quality checks in a hand-built dashboard.
+- **Budgets, alerts and API keys** for teams, plus a drop-in OpenAI and Anthropic compatible endpoint.
+
+```bash
+cd gateway && npm install && npm run demo   # dashboard with sample data at http://localhost:8787
+```
+
+<img src="docs/images/gateway-overview.png" alt="Recall gateway overview: spend with and without Recall, savings by lever" width="860" />
+
+Full setup and usage: **[gateway/README.md](gateway/README.md)**. The extension popup can also connect to your
+gateway and show your API savings.
+
+---
+
 > **Read this once and you know everything.** This page covers what Recall does, how to install and use it, exactly
 > when it steps in and when it doesn't, how the matching works (and why there is no AI model inside), the
 > architecture file by file, logging, privacy, testing, and a long FAQ. Jump around with the contents below.
