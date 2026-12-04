@@ -21,7 +21,7 @@ module.exports = [
     languageOptions: { ecmaVersion: 2022, sourceType: 'commonjs', globals: { ...globals.node, ...globals.browser } },
   },
   {
-    files: ['gateway/src/**/*.js', 'gateway/bin/**/*.js', 'gateway/scripts/**/*.js', 'gateway/test/**/*.js'],
+    files: ['gateway/src/**/*.js', 'gateway/bin/**/*.js', 'gateway/scripts/**/*.js', 'gateway/test/**/*.js', 'gateway/bench/**/*.js'],
     languageOptions: { ecmaVersion: 2023, sourceType: 'commonjs', globals: { ...globals.node } },
   },
   {

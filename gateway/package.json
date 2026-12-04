@@ -12,6 +12,7 @@
     "mock": "node bin/recall-gateway.js start --mock",
     "demo": "node bin/recall-gateway.js demo",
     "key": "node bin/recall-gateway.js key",
+    "bench": "node bench/run.js",
     "test": "RECALL_MOCK_LATENCY=0 node --test \"test/**/*.test.js\""
   },
   "dependencies": {

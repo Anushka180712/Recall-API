@@ -31,7 +31,15 @@ const HARD = [
   [/\b(strategy|plan for|roadmap|business plan|research (plan|proposal)|literature review)\b/i, 0.1, 'planning'],
   [/\b(write|implement|build|create) (a|an|the)? ?(full|complete|production|working)\b/i, 0.14, 'build-request'],
   [/\b(write|implement|create|build|generate|code)\b.{0,40}\b(function|class|script|program|query|regex|component|endpoint|unit tests?|api|module|code)\b/i, 0.18, 'code-generation'],
+  [/\b(how would you (design|architect|build|scale)|design (a|an)\b.{0,60}\b(that|which|handles?|serving|for)|zero[- ]downtime|cut-?over|rollback plan)\b/i, 0.22, 'design-task'],
+  [/\b\d+(\.\d+)? ?(million|billion|[mbk]\b|tb|gb|rps|qps)\b.{0,30}\b(per|a|\/) ?(day|second|sec|s|month|minute)?\b|\b\d+ ?(tb|gb)\b/i, 0.12, 'scale-numbers'],
+  [/\b(race conditions?|concurren\w*|transaction isolation|read committed|serializable|locking|distributed locks?|clock (drift|skew)|gc pauses?|consensus|raft|paxos|event sourcing|cqrs|idempoten\w*)\b/i, 0.2, 'hard-systems'],
+  [/\b(review|audit) (this|my|our|the)\b/i, 0.1, 'review'],
+  [/\b(irrational|induction|contradiction|rigorous(ly)?)\b/i, 0.12, 'math-reasoning'],
 ];
+
+// Requests that list several things to cover ("including X, Y and Z") need more care.
+const MULTI_CONSTRAINT = /\b(including|cover(ing)?|discuss(ing)?|weigh(ing)?|address(ing)?|include)\b[^.?!]{0,120},[^.?!]{0,120}\b(and|or)\b/i;
 
 const EASY = [
   [/^(what|who|when|where) (is|are|was|were) [^?]{0,60}\??$/i, 0.18, 'simple-fact'],
@@ -77,6 +85,7 @@ function complexity(format, body) {
   if (/[∑∫√≤≥≠∀∃]|\\(frac|sum|int)|\b\d+\s*[\^*/]\s*\d+/.test(last)) { s += 0.08; signals.push('math'); }
 
   for (const [re, w, name] of HARD) if (re.test(last)) { s += w; signals.push(name); }
+  if (MULTI_CONSTRAINT.test(last)) { s += 0.12; signals.push('multi-constraint'); }
   for (const [re, w, name] of EASY) if (re.test(last.trim())) { s -= w; signals.push(name); }
 
   // What the client itself asked for.
@@ -140,7 +149,7 @@ function route({ format, body, cfg, headers = {}, available = () => true, sticky
   if (format === 'anthropic' && F.hasThinkingHistory(body)) return keep('thinking-in-history');
   if (body.n && body.n > 1) return keep('multiple-choices');
 
-  let tier = tierFor(score, cfg.thresholds || { medium: 0.3, large: 0.62 });
+  let tier = tierFor(score, cfg.thresholds || { medium: 0.3, large: 0.5 });
   let reason = 'complexity';
   const minTier = String(headers['x-recall-min-tier'] || '').toLowerCase();
   if (pricing.TIER_RANK[minTier] !== undefined && pricing.TIER_RANK[tier] < pricing.TIER_RANK[minTier]) { tier = minTier; reason = 'min-tier-header'; }

@@ -67,3 +67,11 @@ test('round-trips through JSON, and forgets deleted chats', () => {
   assert.deepEqual(back.stats(), { answers: 1, bySite: { claude: 1 } });
   assert.equal(AnswerStore.fromJSON({ v: 99 }).entries.length, 0);
 });
+
+test('names and reversed comparisons block reuse; paraphrases with the same names do not', () => {
+  assert.equal(conflict("Translate 'good morning' into French", "Translate 'good morning' into German"), 'different-names');
+  assert.equal(conflict('What is the capital of Australia?', 'What is the capital of Austria?'), 'different-names');
+  assert.equal(conflict('Is Python faster than JavaScript?', 'Is JavaScript faster than Python?'), 'reversed-comparison');
+  assert.equal(conflict('TCP vs UDP, what is the difference?', 'What is the difference between TCP and UDP?'), null);
+  assert.equal(conflict('How do I reverse a list in Python?', 'python: how to reverse a list'), null);
+});

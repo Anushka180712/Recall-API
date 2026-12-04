@@ -13,12 +13,14 @@
  *     information ("latest", "today", prices, news): never cached;
  *   - small talk, follow-ups, pasted code/documents, images and tool results:
  *     exact matches only;
- *   - numbers, quoted strings or negations that differ between the two
- *     prompts block a semantic match ("sort 5 items" != "sort 6 items");
+ *   - numbers, quoted strings, negations or names that differ between the
+ *     two prompts block a semantic match ("sort 5 items" != "sort 6 items",
+ *     "into French" != "into German"), and so does a reversed comparison;
  *   - matches below `verifyBelow` are double-checked by a small model;
  *   - a thumbs-down on a cached answer retires that entry.
  */
 const policy = require('../../src/lib/policy.js');
+const { namesConflict } = require('../../src/lib/answers.js');
 const { sha, id } = require('./util/hash');
 const { toBlob, fromBlob } = require('./embed');
 const F = require('./formats');
@@ -35,7 +37,7 @@ function semanticConflict(a, b) {
   if (numbers(a) !== numbers(b)) return 'different-numbers';
   if (quoted(a) !== quoted(b)) return 'different-quoted-text';
   if (negated(a) !== negated(b)) return 'negation-mismatch';
-  return null;
+  return namesConflict(a, b); // "into French" vs "into German", "A faster than B" vs "B faster than A"
 }
 
 function namespace(format, body, requestedModel, scope = 'shared') {

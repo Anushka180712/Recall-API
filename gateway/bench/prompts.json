@@ -1,0 +1,704 @@
+{
+  "about": "Benchmark prompts. Each cluster is one intent written several ways (a repeat of any of them should be answerable by the same answer). 'tier' is the smallest model tier we judged able to answer it well (small, medium, large). 'out' is the expected answer length in tokens. nearMisses are pairs that look alike but need different answers. Hand-written for this benchmark.",
+  "clusters": [
+    {
+      "id": "reverse-list",
+      "tier": "small",
+      "out": 320,
+      "prompts": [
+        "How do I reverse a list in Python?",
+        "reverse a python list",
+        "What's the way to reverse a list in Python?",
+        "python: how to reverse a list"
+      ]
+    },
+    {
+      "id": "tcp-udp",
+      "tier": "small",
+      "out": 380,
+      "prompts": [
+        "What is the difference between TCP and UDP?",
+        "difference between UDP and TCP",
+        "TCP vs UDP, what's the difference?",
+        "Explain how TCP differs from UDP"
+      ]
+    },
+    {
+      "id": "git-undo-commit",
+      "tier": "small",
+      "out": 300,
+      "prompts": [
+        "How do I undo the last git commit but keep my changes?",
+        "undo last commit in git and keep the changes",
+        "git: revert the most recent commit without losing my work",
+        "How can I undo my last git commit while keeping the files changed?"
+      ]
+    },
+    {
+      "id": "css-center",
+      "tier": "small",
+      "out": 260,
+      "prompts": [
+        "How do I center a div horizontally and vertically with flexbox?",
+        "center a div with flexbox",
+        "Using flexbox, how can I center a div both ways?",
+        "flexbox centering a div vertically and horizontally"
+      ]
+    },
+    {
+      "id": "sql-joins",
+      "tier": "small",
+      "out": 420,
+      "prompts": [
+        "Explain the difference between an inner join and a left join in SQL",
+        "SQL inner join vs left join",
+        "What's the difference between INNER JOIN and LEFT JOIN?",
+        "difference between left join and inner join in sql"
+      ]
+    },
+    {
+      "id": "http-status-404-vs-410",
+      "tier": "small",
+      "out": 220,
+      "prompts": [
+        "What is the difference between HTTP 404 and 410?",
+        "HTTP 410 vs 404",
+        "When should I return 410 instead of 404?"
+      ]
+    },
+    {
+      "id": "js-closures",
+      "tier": "medium",
+      "out": 520,
+      "prompts": [
+        "How do closures work in JavaScript?",
+        "explain javascript closures",
+        "What is a closure in JS and how does it work?",
+        "Can you explain closures in JavaScript with an example?"
+      ]
+    },
+    {
+      "id": "big-o-binary-search",
+      "tier": "small",
+      "out": 240,
+      "prompts": [
+        "What is the time complexity of binary search and why?",
+        "binary search time complexity explained",
+        "Why is binary search O(log n)?"
+      ]
+    },
+    {
+      "id": "docker-vs-vm",
+      "tier": "medium",
+      "out": 450,
+      "prompts": [
+        "What is the difference between a Docker container and a virtual machine?",
+        "docker container vs virtual machine",
+        "How are containers different from VMs?",
+        "Explain containers versus virtual machines"
+      ]
+    },
+    {
+      "id": "rest-vs-graphql",
+      "tier": "medium",
+      "out": 520,
+      "prompts": [
+        "When should I choose GraphQL over REST?",
+        "GraphQL vs REST: when to use which?",
+        "pros and cons of GraphQL compared to REST",
+        "Should I use REST or GraphQL for a new API?"
+      ]
+    },
+    {
+      "id": "react-useeffect-deps",
+      "tier": "medium",
+      "out": 480,
+      "prompts": [
+        "Why does my React useEffect run in an infinite loop?",
+        "useEffect infinite loop in React, why?",
+        "React useEffect keeps re-running forever, how do I fix it?"
+      ]
+    },
+    {
+      "id": "regex-email",
+      "tier": "medium",
+      "out": 300,
+      "prompts": [
+        "Write a regex that validates an email address",
+        "regular expression to validate email addresses",
+        "Give me a regex for checking emails"
+      ]
+    },
+    {
+      "id": "python-csv-dedupe",
+      "tier": "medium",
+      "out": 450,
+      "prompts": [
+        "Write a Python script that removes duplicate rows from a CSV file",
+        "python script to dedupe rows in a csv",
+        "Remove duplicate lines from a CSV with Python"
+      ]
+    },
+    {
+      "id": "photosynthesis",
+      "tier": "small",
+      "out": 350,
+      "prompts": [
+        "How does photosynthesis work?",
+        "explain photosynthesis simply",
+        "What happens during photosynthesis?",
+        "Can you explain how plants do photosynthesis?"
+      ]
+    },
+    {
+      "id": "inflation-cause",
+      "tier": "medium",
+      "out": 500,
+      "prompts": [
+        "What causes inflation?",
+        "why does inflation happen",
+        "Explain the main causes of inflation",
+        "What are the reasons prices rise over time (inflation)?"
+      ]
+    },
+    {
+      "id": "compound-interest",
+      "tier": "small",
+      "out": 300,
+      "prompts": [
+        "How does compound interest work?",
+        "explain compound interest",
+        "What is compound interest and how is it calculated?"
+      ]
+    },
+    {
+      "id": "cover-letter",
+      "tier": "medium",
+      "out": 600,
+      "prompts": [
+        "Write a cover letter for a junior data analyst position",
+        "cover letter for a junior data analyst job",
+        "Draft a cover letter applying for an entry-level data analyst role"
+      ]
+    },
+    {
+      "id": "email-decline-meeting",
+      "tier": "small",
+      "out": 180,
+      "prompts": [
+        "Write a polite email declining a meeting invitation",
+        "polite email to decline a meeting",
+        "Help me write an email turning down a meeting invite politely"
+      ]
+    },
+    {
+      "id": "summarize-stoicism",
+      "tier": "small",
+      "out": 350,
+      "prompts": [
+        "What is Stoicism?",
+        "explain stoicism briefly",
+        "Give me a short overview of Stoic philosophy"
+      ]
+    },
+    {
+      "id": "sleep-tips",
+      "tier": "small",
+      "out": 320,
+      "prompts": [
+        "How can I fall asleep faster?",
+        "tips to fall asleep quicker",
+        "What helps you fall asleep fast?"
+      ]
+    },
+    {
+      "id": "kubernetes-pod-crashloop",
+      "tier": "medium",
+      "out": 520,
+      "prompts": [
+        "How do I debug a Kubernetes pod stuck in CrashLoopBackOff?",
+        "kubernetes CrashLoopBackOff how to debug",
+        "My k8s pod keeps going into CrashLoopBackOff, how do I find out why?"
+      ]
+    },
+    {
+      "id": "pandas-groupby",
+      "tier": "small",
+      "out": 300,
+      "prompts": [
+        "How do I group by a column and sum another in pandas?",
+        "pandas groupby and sum a column",
+        "sum values per group in a pandas dataframe"
+      ]
+    },
+    {
+      "id": "ts-generics",
+      "tier": "medium",
+      "out": 480,
+      "prompts": [
+        "Explain generics in TypeScript with examples",
+        "typescript generics explained",
+        "How do generics work in TypeScript?"
+      ]
+    },
+    {
+      "id": "oauth-flow",
+      "tier": "medium",
+      "out": 560,
+      "prompts": [
+        "How does the OAuth 2.0 authorization code flow work?",
+        "explain the oauth2 authorization code flow",
+        "Walk me through OAuth 2.0's authorization code grant"
+      ]
+    },
+    {
+      "id": "translate-greeting-es",
+      "tier": "small",
+      "out": 60,
+      "prompts": [
+        "Translate 'Where is the train station?' into Spanish",
+        "how do you say 'where is the train station' in Spanish"
+      ]
+    },
+    {
+      "id": "haiku-autumn",
+      "tier": "small",
+      "out": 40,
+      "prompts": [
+        "Write a haiku about autumn leaves",
+        "haiku about autumn leaves"
+      ]
+    },
+    {
+      "id": "design-url-shortener",
+      "tier": "large",
+      "out": 1400,
+      "prompts": [
+        "Design a URL shortener that handles 100 million redirects per day. Cover the data model, ID generation, caching, and how you would scale it.",
+        "System design: a URL shortening service at 100M redirects/day, including data model, ID generation, caching and scaling",
+        "How would you architect a URL shortener serving 100 million redirects a day? Include storage, key generation, caching and scaling."
+      ]
+    },
+    {
+      "id": "prove-sqrt2",
+      "tier": "large",
+      "out": 600,
+      "prompts": [
+        "Prove that the square root of 2 is irrational",
+        "proof that sqrt(2) is irrational",
+        "Show step by step why √2 cannot be rational"
+      ]
+    },
+    {
+      "id": "distributed-locks",
+      "tier": "large",
+      "out": 1100,
+      "prompts": [
+        "What are the pitfalls of using Redis for distributed locks, and how does Redlock try to address them? Discuss clock drift and GC pauses.",
+        "Analyze the safety problems with Redis-based distributed locks (Redlock), including clock drift and process pauses",
+        "Is Redlock safe? Explain the failure modes of Redis distributed locks with GC pauses and clock drift."
+      ]
+    },
+    {
+      "id": "event-sourcing-tradeoffs",
+      "tier": "large",
+      "out": 1000,
+      "prompts": [
+        "Compare event sourcing with a traditional CRUD design for an order management system. Analyze the trade-offs in consistency, querying, and schema evolution.",
+        "Event sourcing vs CRUD for order management: trade-offs in consistency, queries and schema changes",
+        "For an order system, should we use event sourcing or plain CRUD? Weigh consistency, read models, and schema evolution."
+      ]
+    },
+    {
+      "id": "monty-hall",
+      "tier": "medium",
+      "out": 420,
+      "prompts": [
+        "Explain the Monty Hall problem and why switching is better",
+        "monty hall problem explained",
+        "Why should you switch doors in the Monty Hall problem?"
+      ]
+    },
+    {
+      "id": "rust-borrow",
+      "tier": "medium",
+      "out": 520,
+      "prompts": [
+        "Explain Rust's borrow checker and lifetimes",
+        "how does the rust borrow checker work",
+        "What are lifetimes and borrowing in Rust?"
+      ]
+    },
+    {
+      "id": "tax-deduction-home-office",
+      "tier": "medium",
+      "out": 450,
+      "prompts": [
+        "How does the home office deduction work for freelancers?",
+        "home office tax deduction for freelancers explained",
+        "As a freelancer, how can I deduct my home office?"
+      ]
+    },
+    {
+      "id": "marathon-plan",
+      "tier": "medium",
+      "out": 800,
+      "prompts": [
+        "Make me a 16-week marathon training plan for a beginner",
+        "beginner 16 week marathon training plan",
+        "Create a 16-week plan to train for my first marathon"
+      ]
+    },
+    {
+      "id": "recipe-pancakes",
+      "tier": "small",
+      "out": 300,
+      "prompts": [
+        "Give me a simple pancake recipe",
+        "easy pancake recipe",
+        "How do I make basic pancakes?"
+      ]
+    },
+    {
+      "id": "classify-ticket",
+      "tier": "small",
+      "out": 20,
+      "prompts": [
+        "Classify this support ticket as billing, bug, or feature request: The app crashes when I upload a photo.",
+        "Label this ticket (billing / bug / feature request): The app crashes when I upload a photo."
+      ]
+    },
+    {
+      "id": "sentiment",
+      "tier": "small",
+      "out": 10,
+      "prompts": [
+        "What is the sentiment of this review: The delivery was late and the box was damaged.",
+        "Sentiment of: The delivery was late and the box was damaged."
+      ]
+    },
+    {
+      "id": "explain-transformers",
+      "tier": "medium",
+      "out": 650,
+      "prompts": [
+        "How do transformer neural networks work?",
+        "explain the transformer architecture",
+        "What is attention in transformers and how does the architecture work?"
+      ]
+    },
+    {
+      "id": "migrate-mysql-postgres",
+      "tier": "large",
+      "out": 1200,
+      "prompts": [
+        "Plan a zero-downtime migration of a 2 TB MySQL database to PostgreSQL for a production app, including replication, cutover and rollback.",
+        "How would I migrate a 2TB production MySQL database to Postgres with zero downtime? Cover replication, cutover and rollback.",
+        "Zero-downtime plan for moving 2 TB from MySQL to PostgreSQL in production, with rollback"
+      ]
+    },
+    {
+      "id": "linux-find-large-files",
+      "tier": "small",
+      "out": 160,
+      "prompts": [
+        "How do I find the largest files on Linux?",
+        "linux command to find biggest files",
+        "find large files in a directory on linux"
+      ]
+    },
+    {
+      "id": "cap-theorem",
+      "tier": "medium",
+      "out": 450,
+      "prompts": [
+        "Explain the CAP theorem",
+        "what is the CAP theorem",
+        "CAP theorem explained with examples"
+      ]
+    },
+    {
+      "id": "async-await-python",
+      "tier": "medium",
+      "out": 500,
+      "prompts": [
+        "How does async/await work in Python?",
+        "python asyncio async await explained",
+        "Explain async and await in Python with an example"
+      ]
+    },
+    {
+      "id": "negotiate-salary",
+      "tier": "medium",
+      "out": 500,
+      "prompts": [
+        "How should I negotiate a job offer salary?",
+        "tips for negotiating salary on a job offer",
+        "How do I ask for a higher salary after getting an offer?"
+      ]
+    },
+    {
+      "id": "unit-vs-integration",
+      "tier": "small",
+      "out": 300,
+      "prompts": [
+        "What is the difference between unit tests and integration tests?",
+        "unit tests vs integration tests",
+        "How do unit tests differ from integration tests?"
+      ]
+    },
+    {
+      "id": "concurrency-bug-review",
+      "tier": "large",
+      "out": 900,
+      "prompts": [
+        "Review this approach: we increment a counter in Postgres with SELECT then UPDATE inside a transaction at READ COMMITTED from 50 workers. What race conditions exist and how do we fix them with minimal locking?",
+        "We do SELECT then UPDATE to increment a counter in Postgres (READ COMMITTED, 50 concurrent workers). Find the race conditions and propose a fix with minimal locking."
+      ]
+    }
+  ],
+  "nearMisses": [
+    [
+      "Convert 5 km to miles",
+      "Convert 50 km to miles"
+    ],
+    [
+      "How many minutes are in 3 hours?",
+      "How many minutes are in 5 hours?"
+    ],
+    [
+      "Should I use React for a small static site?",
+      "Should I not use React for a small static site?"
+    ],
+    [
+      "What does the error \"ECONNREFUSED\" mean in Node?",
+      "What does the error \"ECONNRESET\" mean in Node?"
+    ],
+    [
+      "What is 15% of 80?",
+      "What is 20% of 80?"
+    ],
+    [
+      "How do I sort a list in Python in ascending order?",
+      "How do I sort a list in Python in descending order?"
+    ],
+    [
+      "Translate 'good morning' into French",
+      "Translate 'good morning' into German"
+    ],
+    [
+      "What year did World War I start?",
+      "What year did World War II start?"
+    ],
+    [
+      "How do I install Node 18 on Ubuntu?",
+      "How do I install Node 22 on Ubuntu?"
+    ],
+    [
+      "Write a haiku about winter",
+      "Write a haiku about summer"
+    ],
+    [
+      "Is Python faster than JavaScript?",
+      "Is JavaScript faster than Python?"
+    ],
+    [
+      "How do I center text in CSS?",
+      "How do I center an image in CSS?"
+    ],
+    [
+      "What is the capital of Australia?",
+      "What is the capital of Austria?"
+    ],
+    [
+      "Explain how a mortgage with a 15-year term works",
+      "Explain how a mortgage with a 30-year term works"
+    ],
+    [
+      "How do I delete a git branch locally?",
+      "How do I delete a git branch remotely?"
+    ],
+    [
+      "Recommend a laptop for programming under $1000",
+      "Recommend a laptop for gaming under $1000"
+    ],
+    [
+      "What is the boiling point of water at sea level in Celsius?",
+      "What is the boiling point of water at sea level in Fahrenheit?"
+    ],
+    [
+      "How do I make a GET request in Python?",
+      "How do I make a POST request in Python?"
+    ],
+    [
+      "Summarize the plot of Hamlet",
+      "Summarize the plot of Macbeth"
+    ],
+    [
+      "What are the side effects of ibuprofen?",
+      "What are the side effects of acetaminophen?"
+    ]
+  ],
+  "oneOffTemplates": {
+    "about": "One-off requests for the 'mixed' workload: every combination is a different question, many of them look alike on purpose (same template, different detail) to test that the cache does not hand one person's answer to another's different question.",
+    "templates": [
+      {
+        "t": "Explain {concept} to {audience}",
+        "tier": "small",
+        "out": 300
+      },
+      {
+        "t": "Write a short product description for a {adj} {product}",
+        "tier": "small",
+        "out": 150
+      },
+      {
+        "t": "Suggest three names for a {adj} {business}",
+        "tier": "small",
+        "out": 60
+      },
+      {
+        "t": "What should I pack for a {days}-day trip to {place} in {month}?",
+        "tier": "small",
+        "out": 250
+      },
+      {
+        "t": "Write a SQL query that returns the top {n} {entity} by {metric}",
+        "tier": "medium",
+        "out": 200
+      },
+      {
+        "t": "Write a {lang} function that {task}",
+        "tier": "medium",
+        "out": 350
+      },
+      {
+        "t": "Give me a {days}-day workout plan for {goal}",
+        "tier": "small",
+        "out": 400
+      },
+      {
+        "t": "Draft a friendly reminder email to {who} about {topic}",
+        "tier": "small",
+        "out": 180
+      }
+    ],
+    "slots": {
+      "concept": [
+        "recursion",
+        "inflation",
+        "machine learning",
+        "blockchain",
+        "photosynthesis",
+        "compound interest",
+        "the stock market",
+        "black holes",
+        "vaccines",
+        "encryption"
+      ],
+      "audience": [
+        "a 10-year-old",
+        "a beginner programmer",
+        "a busy manager",
+        "a high school student",
+        "my grandmother",
+        "a new investor"
+      ],
+      "adj": [
+        "waterproof",
+        "leather",
+        "eco-friendly",
+        "minimalist",
+        "luxury",
+        "budget",
+        "handmade",
+        "smart"
+      ],
+      "product": [
+        "hiking backpack",
+        "office chair",
+        "water bottle",
+        "desk lamp",
+        "running shoe",
+        "phone case",
+        "coffee grinder"
+      ],
+      "business": [
+        "coffee shop",
+        "bakery",
+        "dog grooming service",
+        "bike repair shop",
+        "bookstore",
+        "yoga studio"
+      ],
+      "days": [
+        "3",
+        "5",
+        "7",
+        "10"
+      ],
+      "place": [
+        "Lisbon",
+        "Tokyo",
+        "Iceland",
+        "Mexico City",
+        "the Alps",
+        "Bali"
+      ],
+      "month": [
+        "January",
+        "April",
+        "July",
+        "October"
+      ],
+      "n": [
+        "5",
+        "10",
+        "20"
+      ],
+      "entity": [
+        "customers",
+        "products",
+        "employees",
+        "stores"
+      ],
+      "metric": [
+        "revenue",
+        "order count",
+        "average rating",
+        "growth this quarter"
+      ],
+      "lang": [
+        "Python",
+        "JavaScript",
+        "Go",
+        "Rust"
+      ],
+      "task": [
+        "checks whether a string is a palindrome",
+        "merges two sorted lists",
+        "counts word frequencies in a text",
+        "validates a credit card number with the Luhn check",
+        "flattens a nested list"
+      ],
+      "goal": [
+        "building strength",
+        "losing weight",
+        "running a 5k",
+        "improving flexibility"
+      ],
+      "who": [
+        "my landlord",
+        "a client",
+        "my team",
+        "a vendor"
+      ],
+      "topic": [
+        "an unpaid invoice",
+        "tomorrow's meeting",
+        "the project deadline",
+        "a missing delivery"
+      ]
+    }
+  }
+}

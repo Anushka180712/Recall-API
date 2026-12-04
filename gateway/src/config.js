@@ -45,7 +45,7 @@ const DEFAULTS = {
     // auto-only: only route requests that ask for model "auto".
     mode: 'downgrade',
     tiers: DEFAULT_TIERS,
-    thresholds: { medium: 0.3, large: 0.62 },
+    thresholds: { medium: 0.3, large: 0.5 },
     escalate: true,
     sticky: true,
   },

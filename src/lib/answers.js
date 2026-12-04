@@ -26,7 +26,7 @@
   const DEFAULT_THRESHOLD = 0.8;
 
   const NUM_RE = /\d+(?:[.,]\d+)*/g;
-  const NEG_RE = /\b(?:not|no|never|without|isn't|aren't|don't|doesn't|can't|cannot|won't|shouldn't|wouldn't|except|avoid|vs\.?|versus)\b/gi;
+  const NEG_RE = /\b(?:not|no|never|without|isn't|aren't|don't|doesn't|can't|cannot|won't|shouldn't|wouldn't|except|avoid)\b/gi;
   const QUOTE_RE = /"([^"]+)"|“([^”]+)”|`([^`]+)`/g;
 
   function numbers(s) {
@@ -39,12 +39,43 @@
     return (String(s).toLowerCase().match(NEG_RE) || []).sort().join(',');
   }
 
+  // Capitalised words that are just sentence starters or common verbs, not names.
+  const NOT_NAMES = new Set(('i what how why when where which who whom can could should would will is are was were do does did ' +
+    'explain write give make tell translate summarize summarise recommend create draft help show list find compare describe ' +
+    'the a an in on for my please hi hello hey thanks ok okay yes no if and or but so also then use using').split(' '));
+
+  /** Names, products, places, languages... (capitalised words that aren't sentence starters). */
+  function names(s) {
+    const out = new Set();
+    for (const m of String(s).matchAll(/(^|[.!?:]\s+|\s)([A-Z][\w+#.-]*[\w+#])/g)) {
+      const word = m[2].toLowerCase().replace(/\.$/, '');
+      if (NOT_NAMES.has(word)) continue;
+      out.add(word.replace(/s$/, ''));
+    }
+    return out;
+  }
+
+  /**
+   * A name in one prompt that the other doesn't mention at all ("into French"
+   * vs "into German", "Australia" vs "Austria"), or a comparison turned
+   * around ("Is Python faster than JavaScript?" vs the reverse).
+   */
+  function namesConflict(a, b) {
+    const la = String(a).toLowerCase();
+    const lb = String(b).toLowerCase();
+    for (const n of names(a)) if (!lb.includes(n)) return 'different-names';
+    for (const n of names(b)) if (!la.includes(n)) return 'different-names';
+    const than = (s) => (s.match(/\bthan\s+([\w+#.-]+)/) || [])[1];
+    if (than(la) && than(lb) && than(la) !== than(lb)) return 'reversed-comparison';
+    return null;
+  }
+
   /** Why two prompts that look alike must not share an answer, or null. */
   function conflict(a, b) {
     if (numbers(a) !== numbers(b)) return 'different-numbers';
     if (quoted(a) !== quoted(b)) return 'different-quoted-text';
     if (negated(a) !== negated(b)) return 'negation-mismatch';
-    return null;
+    return namesConflict(a, b);
   }
 
   class AnswerStore {
@@ -165,5 +196,5 @@
     }
   }
 
-  return { AnswerStore, conflict, LIMITS, DEFAULT_THRESHOLD, VERSION };
+  return { AnswerStore, conflict, namesConflict, LIMITS, DEFAULT_THRESHOLD, VERSION };
 });

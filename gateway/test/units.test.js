@@ -159,3 +159,12 @@ test('budget periods start at UTC midnight / first of month', () => {
   assert.equal(periodStart('day', d), Date.UTC(2026, 11, 4));
   assert.equal(periodStart('month', d), Date.UTC(2026, 11, 1));
 });
+
+test('router: hard design, systems and proof tasks are never scored as easy', () => {
+  const { complexity } = require('../src/router');
+  const score = (p) => complexity('anthropic', { messages: [{ role: 'user', content: p }] }).score;
+  assert.ok(score('Design a URL shortener that handles 100 million redirects per day. Cover the data model, ID generation, caching, and how you would scale it.') >= 0.5);
+  assert.ok(score('We do SELECT then UPDATE to increment a counter in Postgres (READ COMMITTED, 50 concurrent workers). Find the race conditions and propose a fix with minimal locking.') >= 0.3);
+  assert.ok(score('Prove that the square root of 2 is irrational') >= 0.3);
+  assert.ok(score('What is the capital of France?') < 0.3);
+});
