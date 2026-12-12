@@ -696,31 +696,80 @@
     return document.scrollingElement;
   }
 
-  /** In view, and not hidden behind a sticky header at the top. */
-  function inView(el) {
-    const r = el.getBoundingClientRect();
-    return r.top >= 64 && r.top < window.innerHeight - 40;
+  /** The visible area of a scroll container, in viewport coordinates. */
+  function viewportOf(scroller) {
+    if (!scroller || scroller === document.scrollingElement || scroller === document.body) {
+      return { top: 0, bottom: window.innerHeight, height: window.innerHeight };
+    }
+    const r = scroller.getBoundingClientRect();
+    return { top: Math.max(0, r.top), bottom: Math.min(window.innerHeight, r.bottom), height: Math.min(window.innerHeight, r.bottom) - Math.max(0, r.top) };
   }
 
-  /** Scroll a message to the middle of the view, highlight it, and hold it there briefly. */
+  /** In view inside its scroll container, and not hidden behind a sticky header at the top. */
+  function inView(el, scroller) {
+    const v = viewportOf(scroller);
+    const r = el.getBoundingClientRect();
+    return r.top >= v.top + 56 && r.top < v.bottom - 40;
+  }
+
+  /**
+   * Scroll a message into the middle of the chat, highlight it, and hold it
+   * there for a few seconds.
+   *
+   * ChatGPT's chat is its own scrolling box (not the page), messages keep
+   * changing height while they render, and ChatGPT "sticks" to the newest
+   * message, pulling the view back down after any programmatic scroll. So we:
+   *   - scroll the chat's own scroll box by the exact amount (not scrollIntoView,
+   *     which can pick the wrong box or be undone),
+   *   - first send it a tiny upward wheel nudge, which is how ChatGPT learns
+   *     that you scrolled up and stops sticking to the bottom,
+   *   - re-check every 150 ms for 6 seconds and put the message back if it moved,
+   *     unless you scroll or type yourself.
+   */
   function reveal(el) {
     let userScrolled = false;
-    const stop = () => (userScrolled = true);
-    const opts = { passive: true, capture: true, once: true };
+    const stop = (e) => {
+      if (e.isTrusted) userScrolled = true; // ignore our own nudge
+    };
+    const opts = { passive: true, capture: true };
     const events = ['wheel', 'touchmove', 'keydown'];
     for (const type of events) window.addEventListener(type, stop, opts);
+
     // The whole turn when there is one, so the message isn't cut off.
     const box = el.closest('article, [data-testid^="conversation-turn"]') || el;
-    const tall = box.getBoundingClientRect().height > window.innerHeight * 0.6;
-    const go = () => !userScrolled && el.isConnected && box.scrollIntoView({ block: tall ? 'start' : 'center', behavior: 'auto' });
+    const started = Date.now();
+    let moves = 0;
+
+    const go = () => {
+      if (userScrolled || !el.isConnected) return;
+      const scroller = scrollParent(box);
+      try {
+        scroller.dispatchEvent(new WheelEvent('wheel', { deltaY: -120, bubbles: true, cancelable: true }));
+      } catch {
+        /* very old browser: skip the nudge */
+      }
+      const v = viewportOf(scroller);
+      const r = box.getBoundingClientRect();
+      const tall = r.height > v.height * 0.6;
+      const gap = tall ? 72 : Math.max(72, (v.height - r.height) / 2);
+      const target = Math.max(0, scroller.scrollTop + (r.top - v.top) - gap);
+      scroller.scrollTop = target;
+      if (!inView(el, scroller)) box.scrollIntoView({ block: tall ? 'start' : 'center', behavior: 'auto' });
+      moves++;
+    };
+
     go();
-    flash(el, 'recall-jump-target', 4500);
-    overlay.pin(el, t('jumpBadge', 'You asked this here'), 4500);
-    // ChatGPT scrolls to the newest message after loading; put ours back.
-    for (const ms of [150, 400, 800, 1300, 2000, 3000, 4000]) setTimeout(() => !inView(el) && go(), ms);
-    setTimeout(() => {
-      for (const type of events) window.removeEventListener(type, stop, opts);
-    }, 4500);
+    flash(el, 'recall-jump-target', 6000);
+    overlay.pin(el, t('jumpBadge', 'You asked this here'), 6000);
+    const hold = setInterval(() => {
+      if (userScrolled || !el.isConnected || Date.now() - started > 6000) {
+        clearInterval(hold);
+        for (const type of events) window.removeEventListener(type, stop, opts);
+        jumpLog.debug('held the message in view', { moves, stoppedByYou: userScrolled });
+        return;
+      }
+      if (!inView(el, scrollParent(box))) go();
+    }, 150);
   }
 
   function highlightSidebar(id) {

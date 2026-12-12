@@ -72,6 +72,10 @@
         thread.prepend(h);
       }
 
+      let stuck = false;
+      let stickTimer = 0;
+      thread.addEventListener('wheel', (e) => { if (e.deltaY < 0) stuck = false; }, { passive: true });
+
       async function renderThread() {
         thread.replaceChildren();
         header();
@@ -99,6 +103,15 @@
           thread.scrollTop = thread.scrollHeight;
         }, 400);
         setTimeout(() => (thread.scrollTop = thread.scrollHeight), 1100);
+        // Like ChatGPT: "stick to the newest message" for a while after opening a
+        // chat, pulling the view back down, until you scroll up with the wheel.
+        stuck = true;
+        const until = Date.now() + 5000;
+        clearInterval(stickTimer);
+        stickTimer = setInterval(() => {
+          if (!stuck || Date.now() > until) return clearInterval(stickTimer);
+          thread.scrollTop = thread.scrollHeight;
+        }, 120);
       }
 
       async function send() {
