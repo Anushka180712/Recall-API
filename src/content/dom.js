@@ -24,7 +24,12 @@
       'form:has([contenteditable="true"]) button[type="submit"]',
       'form:has(textarea) button[type="submit"]',
     ],
-    userMessage: ['[data-message-author-role="user"]'],
+    userMessage: [
+      '[data-message-author-role="user"]',
+      // ChatGPT late 2026: no author-role attribute; the prompt block carries its id.
+      '[data-accepted-prompt-id]',
+      '[data-chatgpt-search-unit-key$=":user"]',
+    ],
     sidebarLink: ['nav a[href*="/c/"]', 'aside a[href*="/c/"]'],
     attachment: [
       '[data-testid*="attachment"]',
@@ -45,7 +50,10 @@
   function all(list, scope = document) {
     const seen = new Set();
     for (const sel of list) for (const el of scope.querySelectorAll(sel)) seen.add(el);
-    return [...seen];
+    // Keep page order, and drop an element nested inside another match.
+    return [...seen]
+      .filter((el) => ![...seen].some((o) => o !== el && o.contains(el)))
+      .sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
   }
 
   function composer() {

@@ -634,15 +634,17 @@
       if (!timedOut && (!els.length || Date.now() - stableSince < 700)) return; // still rendering
 
       const hit = els.length ? jumpMod.locate(rendered, target) : null;
-      if (!hit && !timedOut && loadAttempts < 15 && noGrowth < 3) {
-        // Not rendered yet: scroll the chat to the top so older turns load,
-        // and keep going while new (older) messages keep appearing.
+      const box = els.length ? scrollParent(els[0]) : null;
+      const atTop = !box || box.scrollTop <= 0;
+      if (!hit && !timedOut && loadAttempts < 60 && !(atTop && noGrowth >= 3)) {
+        // Not rendered yet. ChatGPT only keeps the turns near the screen in
+        // the page, so walk up a screen at a time (older turns load, and
+        // turns in the middle get rendered on the way) until we reach the top.
         if (els.length <= countAtLastLoad) noGrowth++;
         else noGrowth = 0;
         countAtLastLoad = els.length;
-        const box = scrollParent(els[0]);
-        if (box) box.scrollTop = 0;
-        els[0].scrollIntoView({ block: 'start' });
+        if (box && box !== document.scrollingElement) box.scrollTop = Math.max(0, box.scrollTop - box.clientHeight * 0.8);
+        else els[0].scrollIntoView({ block: 'start' });
         loadAttempts++;
         stableSince = Date.now();
         if (Date.now() - lastReport > 2000) {
@@ -684,8 +686,12 @@
 
   /** ChatGPT's message id for a rendered message, if it has one. */
   function messageIdOf(el) {
-    const holder = el.closest('[data-message-id]') || el.querySelector('[data-message-id]');
-    return holder ? holder.getAttribute('data-message-id') : null;
+    for (const attr of ['data-message-id', 'data-accepted-prompt-id']) {
+      const holder = el.closest(`[${attr}]`) || el.querySelector(`[${attr}]`);
+      if (holder) return holder.getAttribute(attr);
+    }
+    const turn = el.closest('[data-turn-key]');
+    return turn ? turn.getAttribute('data-turn-key') : null;
   }
 
   function scrollParent(el) {
@@ -736,7 +742,7 @@
     for (const type of events) window.addEventListener(type, stop, opts);
 
     // The whole turn when there is one, so the message isn't cut off.
-    const box = el.closest('article, [data-testid^="conversation-turn"]') || el;
+    const box = el.closest('article, [data-testid^="conversation-turn"], [data-turn-key]') || el;
     const started = Date.now();
     let moves = 0;
 
@@ -812,6 +818,33 @@
       if (state.index.add({ conversationId: id, prompt: p, createdAt: 0, source: 'opened', title: dom.titleFor(id, routes.conversationId) })) added++;
     }
     if (added) scheduleSave();
+    learnWholeChat(id);
+  }
+
+  /**
+   * ChatGPT only keeps the turns near the screen in the page, so the scrape
+   * above sees part of a long chat. Read the whole chat once per visit.
+   */
+  const wholeChatRead = new Map(); // id -> time
+  function learnWholeChat(id) {
+    const last = wholeChatRead.get(id);
+    if (last && Date.now() - last < 10 * 60 * 1000) return;
+    wholeChatRead.set(id, Date.now());
+    api
+      .getConversation(id)
+      .then((conv) => {
+        if (retired || !conv || !conv.prompts) return;
+        const title = conv.title || dom.titleFor(id, routes.conversationId);
+        let added = 0;
+        for (const p of conv.prompts) {
+          if (state.index.add({ conversationId: id, prompt: p, createdAt: 0, source: 'opened', title })) added++;
+        }
+        if (added) {
+          log.debug('learned the whole open chat', { chat: id, added });
+          scheduleSave();
+        }
+      })
+      .catch((err) => log.debug('could not read the open chat', { chat: id, status: err && err.status }));
   }
 
   function observeConversation() {

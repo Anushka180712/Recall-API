@@ -11,7 +11,7 @@ and clears out stale chats in a few clicks instead of one by one.
 
 [![CI](https://github.com/Anushka180712/Recall-API/actions/workflows/ci.yml/badge.svg)](https://github.com/Anushka180712/Recall-API/actions/workflows/ci.yml)
 ![Manifest V3](https://img.shields.io/badge/Chrome-Manifest%20V3-4f46e5)
-![Tests](https://img.shields.io/badge/tests-189%20passing-059669)
+![Tests](https://img.shields.io/badge/tests-190%20passing-059669)
 ![Dependencies](https://img.shields.io/badge/runtime%20dependencies-0-059669)
 ![Languages](https://img.shields.io/badge/UI-6%20languages-0ea5e9)
 ![Privacy](https://img.shields.io/badge/data-stays%20on%20your%20device-7c3aed)
@@ -427,11 +427,15 @@ The matching logic is pure and unit-tested in [`src/lib/jump.js`](src/lib/jump.j
    ChatGPT's own **message id** and the message's full text.
 3. It opens the chat through the sidebar link (no reload), or a normal navigation if the link isn't there.
 4. Messages from the chat you just left are ignored, because ChatGPT keeps them on screen for a moment.
-5. As soon as an element with that **`data-message-id`** appears, that's the one. Otherwise, once the messages
+5. As soon as an element with that message id appears, that's the one. ChatGPT has marked it in two ways over
+   time: `data-message-id` (older page) and `data-accepted-prompt-id` on the prompt block (late-2026 page,
+   where turns are `div[data-turn-key]` and there is no `data-message-author-role`). Recall reads both. Otherwise, once the messages
    stop changing for 700 ms, it matches by text: exact (or the start of a long message) first, then similarity to
    the earlier prompt *and* to what you typed. A match that came from the chat's title still lands on the message
    that best fits your question.
-6. If it isn't rendered yet, it scrolls the chat to the top so older messages load, and keeps going while new ones appear.
+6. If it isn't rendered yet, it walks up the chat a screen at a time until it reaches the top. ChatGPT only keeps
+   the turns near the screen in the page and unmounts the rest, so jumping straight to the top would skip the
+   middle of a long chat.
 7. It scrolls the message's turn to the **middle** of the view (clear of ChatGPT's sticky top bar), outlines it,
    pins a "You asked this here" label, and puts it back for 4 seconds because ChatGPT jumps to the bottom after
    loading. It stops as soon as you scroll or type. If it truly can't find the message, it says so instead of
@@ -633,7 +637,7 @@ after each change. Turn on *Debug logging* to watch decisions in the console.
 
 ## Testing
 
-**189 automated tests** run on every push via GitHub Actions.
+**190 automated tests** run on every push via GitHub Actions.
 
 | Suite | Tests | What it covers |
 |---|---|---|
@@ -714,7 +718,7 @@ If you ever find Recall only works right after a refresh, turn on *Debug logging
 <summary><b>Do I have to keep clicking "Learn from my chats"?</b></summary>
 
 No. Every message you send is learned automatically (including in brand-new chats, as soon as ChatGPT gives the
-chat its id), and so is every chat you open. Other open ChatGPT tabs share what they learn. The one-time import is
+chat its id), and so is every chat you open: the whole chat, read once per visit, not just the part on screen. Other open ChatGPT tabs share what they learn. The one-time import is
 only for chats you had *before* installing Recall, or ones made on another device and never opened here.
 </details>
 

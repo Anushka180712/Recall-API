@@ -745,3 +745,37 @@ test('chats deleted outside Recall are forgotten: from ChatGPT’s sidebar, and 
   await page.waitForFunction(() => document.querySelectorAll('[data-message-author-role="assistant"]').length === 1);
   assert.equal(await recall(page, 'recall-dialog').count(), 0);
 });
+
+test('"Take me there" works on ChatGPT’s newer page: no author-role attributes, and far-away turns unmounted', async (t) => {
+  const filler = Array.from({ length: 24 }, (_, i) => `unrelated question ${i} about cooking pasta at home`);
+  const env = await launch([
+    { id: 'here-chat', title: 'Gardening', prompts: ['how often should I water basil'], updatedDaysAgo: 1 },
+    { id: 'virt-chat', title: 'Python help', prompts: [...filler.slice(0, 9), 'How do I reverse a linked list in Python?', ...filler.slice(9)], updatedDaysAgo: 9 },
+  ]);
+  t.after(env.close);
+  const { page, server } = env;
+  await page.addInitScript(() => localStorage.setItem('mock-modern', '1'));
+  await page.goto(`${ORIGIN}/c/virt-chat`);
+  await waitForRecall(page);
+  await settle(page, 2500);
+  // The page really does unmount turns that are far off screen.
+  assert.ok(await page.evaluate(() => [...document.querySelectorAll('[data-turn-key]')].some((t) => !t.firstChild)), 'some turns are unmounted');
+
+  await page.goto(`${ORIGIN}/c/here-chat`);
+  await waitForRecall(page);
+  await settle(page, 1500);
+  await typePrompt(page, 'reverse a linked list in python');
+  await page.keyboard.press('Enter');
+  await recall(page, 'recall-open-top').click();
+  await page.waitForURL(/\/c\/virt-chat/);
+
+  const target = page.locator('[data-recall-highlight="recall-jump-target"]');
+  await target.waitFor({ timeout: 20000 });
+  assert.equal((await target.innerText()).trim(), 'How do I reverse a linked list in Python?');
+  await page.waitForTimeout(1800);
+  assert.ok(await target.evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    return el.isConnected && r.top >= 56 && r.bottom <= window.innerHeight;
+  }), 'the message is in view below the header');
+  assert.equal(server.sends.length, 0);
+});

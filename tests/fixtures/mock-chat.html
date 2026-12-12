@@ -14,7 +14,8 @@
       /* Like ChatGPT: a sticky header covers the top of the scrolling thread. */
       #thread > header { position: sticky; top: 0; height: 56px; margin: 0 -18% 12px; background: #fafafa; border-bottom: 1px solid #eee; z-index: 2; }
       .msg { margin: 10px 0; padding: 10px 14px; border-radius: 14px; max-width: 80%; }
-      [data-message-author-role="user"] { background: #e9e9ef; margin-left: auto; }
+      [data-message-author-role="user"], [data-accepted-prompt-id] { background: #e9e9ef; margin-left: auto; }
+      [data-turn-key] { min-height: 220px; }
       [data-message-author-role="assistant"] { background: transparent; }
       form { margin: 0 15% 24px; display: flex; gap: 8px; border: 1px solid #ddd; border-radius: 24px; padding: 10px 10px 10px 18px; background: #fff; }
       #prompt-textarea { flex: 1; outline: none; min-height: 22px; }
@@ -52,8 +53,47 @@
         }));
       }
 
+      // "Modern" mode copies ChatGPT's late-2026 page: no author-role or
+      // message-id attributes, the prompt block carries data-accepted-prompt-id,
+      // turns are div[data-turn-key], and turns far off screen are unmounted.
+      const modern = (() => { try { return localStorage.getItem('mock-modern') === '1'; } catch { return false; } })();
+      const parked = new WeakMap();
+      function virtualize() {
+        if (!modern) return;
+        const v = thread.getBoundingClientRect();
+        for (const turn of thread.querySelectorAll('[data-turn-key]')) {
+          const r = turn.getBoundingClientRect();
+          const far = r.bottom < v.top - v.height || r.top > v.bottom + v.height;
+          if (far && turn.firstChild) {
+            turn.style.height = r.height + 'px';
+            parked.set(turn, turn.firstChild);
+            turn.firstChild.remove();
+          } else if (!far && !turn.firstChild && parked.has(turn)) {
+            turn.append(parked.get(turn));
+            turn.style.height = '';
+          }
+        }
+      }
+      if (modern) {
+        thread.addEventListener('scroll', virtualize, { passive: true });
+        setInterval(virtualize, 300);
+      }
+
       // Like ChatGPT: each message carries its id, and a turn wraps it in an <article>.
       function msgEl(role, text, id) {
+        if (modern) {
+          const turn = document.createElement('div');
+          turn.dataset.turnKey = id || '';
+          const d = document.createElement('div');
+          d.className = 'msg';
+          if (role === 'user') {
+            d.dataset.acceptedPromptId = id || '';
+            d.dataset.chatgptSearchUnitKey = `${id}:0:user`;
+          } else d.dataset.chatgptAssistantResponse = '';
+          d.textContent = text;
+          turn.append(d);
+          return turn;
+        }
         const turn = document.createElement('article');
         turn.dataset.testid = 'conversation-turn';
         const d = document.createElement('div');
