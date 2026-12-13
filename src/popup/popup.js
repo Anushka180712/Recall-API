@@ -12,6 +12,11 @@
   const $ = (sel) => document.querySelector(sel);
 
   i18n.translatePage();
+  try {
+    document.getElementById('version').textContent = 'v' + chrome.runtime.getManifest().version;
+  } catch {
+    /* not in an extension page */
+  }
   const isPage = new URLSearchParams(location.search).has('options');
   if (isPage) {
     document.body.classList.add('page');
