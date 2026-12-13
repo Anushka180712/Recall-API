@@ -103,8 +103,8 @@ Works in **Chrome, Edge, Brave, Opera, Vivaldi, Arc** (Chromium 111+), and exper
 ```bash
 npm ci
 npm run package
-# dist/recall-1.1.0.zip          Chrome, Edge, Brave, Opera...
-# dist/recall-1.1.0-firefox.zip  Firefox (experimental)
+# dist/recall-1.1.1.zip          Chrome, Edge, Brave, Opera...
+# dist/recall-1.1.1-firefox.zip  Firefox (experimental)
 ```
 
 Every CI run also attaches the Chrome zip as a downloadable build artifact.
@@ -112,7 +112,7 @@ Every CI run also attaches the Chrome zip as a downloadable build artifact.
 ### Firefox (experimental)
 
 Run `npm run package`, open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on…** and pick
-`dist/recall-1.1.0-firefox.zip`. Then open the add-on's permissions (🧩 menu → Recall → *Manage*) and allow access
+`dist/recall-1.1.1-firefox.zip`. Then open the add-on's permissions (🧩 menu → Recall → *Manage*) and allow access
 to chatgpt.com, because Firefox asks for site access separately.
 
 ### First run
